@@ -1,0 +1,5783 @@
+{
+  "description": "The Workers Builds /builds/workers family (Worker build configuration, Worker Previews, starting and retrying builds) is absent from the API docs, although cloudflare/api-schemas openapi.json lists every operation as generally available (x-forge-availability). Shapes transcribed from openapi.json; the git_repository oneOf of CreateWorker is merged into one structure, and a null environment variable in an update removes it.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Account identifier.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "external_script_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Script tag of the Worker.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch name (required if commit_hash not provided)"
+            }
+          },
+          "commit_hash": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git commit hash (required if branch not provided)"
+            }
+          },
+          "seed_repo": {
+            "target": "com.cloudflare.workers_builds#CreateBuildRequestSeedRepo",
+            "traits": {
+              "smithy.api#documentation": "Optional repository and file overrides used to seed this build."
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#input": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildRequestSeedRepo",
+      "value": {
+        "type": "structure",
+        "members": {
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository branch to seed."
+            }
+          },
+          "files": {
+            "target": "com.cloudflare.workers_builds#CreateBuildRequestSeedRepoFilesList",
+            "traits": {
+              "smithy.api#documentation": "Files to add or replace for this build. Maximum 2."
+            }
+          },
+          "owner": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository owner or namespace.",
+              "smithy.api#required": {}
+            }
+          },
+          "path": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Path within the repository to seed."
+            }
+          },
+          "provider": {
+            "target": "com.cloudflare.workers_builds#CreateBuildRequestSeedRepoProvider",
+            "traits": {
+              "smithy.api#documentation": "Source control provider for the seed repository.",
+              "smithy.api#required": {}
+            }
+          },
+          "repository": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository name.",
+              "smithy.api#required": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildRequestSeedRepoFilesItem",
+      "value": {
+        "type": "structure",
+        "members": {
+          "content": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          },
+          "filename": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          },
+          "isBase64": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether content is Base64-encoded."
+            }
+          },
+          "replace": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Existing text in the target file to replace with content."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildRequestSeedRepoFilesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "com.cloudflare.workers_builds#CreateBuildRequestSeedRepoFilesItem"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildRequestSeedRepoProvider",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponse",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_outcome": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponseBuildOutcome"
+          },
+          "build_trigger_metadata": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponseBuildTriggerMetadata"
+          },
+          "build_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Build UUID."
+            }
+          },
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "deploy_hook": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponseDeployHook"
+          },
+          "initializing_on": {
+            "target": "smithy.api#String"
+          },
+          "modified_on": {
+            "target": "smithy.api#String"
+          },
+          "preview_url": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "URL serving the Worker version this build deployed. Only returned by Get build by UUID, and only once the build has produced a preview artifact."
+            }
+          },
+          "pull_request": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponsePullRequest"
+          },
+          "running_on": {
+            "target": "smithy.api#String"
+          },
+          "status": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponseStatus"
+          },
+          "stopped_on": {
+            "target": "smithy.api#String"
+          },
+          "trigger": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponseTrigger",
+            "traits": {
+              "smithy.api#documentation": "Trigger information without build_token_uuid"
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#output": {},
+          "smithy.api#documentation": "Unwrapped `result` payload of the Cloudflare v4 response envelope."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponseBuildOutcome",
+      "value": {
+        "type": "enum",
+        "members": {
+          "SUCCESS": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "success"
+            }
+          },
+          "FAIL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "fail"
+            }
+          },
+          "SKIPPED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "skipped"
+            }
+          },
+          "CANCELLED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "cancelled"
+            }
+          },
+          "TERMINATED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "terminated"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponseBuildTriggerMetadata",
+      "value": {
+        "type": "structure",
+        "members": {
+          "author": {
+            "target": "smithy.api#String"
+          },
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch name."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_name": {
+            "target": "smithy.api#String"
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "build_trigger_source": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponseBuildTriggerMetadataBuildTriggerSource"
+          },
+          "commit_hash": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git commit hash"
+            }
+          },
+          "commit_message": {
+            "target": "smithy.api#String"
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponseBuildTriggerMetadataEnvironmentVariablesMap"
+          },
+          "provider_account_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the account or namespace that owns the repository."
+            }
+          },
+          "provider_type": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponseBuildTriggerMetadataProviderType",
+            "traits": {
+              "smithy.api#documentation": "Source control provider."
+            }
+          },
+          "repo_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable repository name."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponseBuildTriggerMetadataBuildTriggerSource",
+      "value": {
+        "type": "enum",
+        "members": {
+          "PUSH": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "push"
+            }
+          },
+          "PULL_REQUEST": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "pull_request"
+            }
+          },
+          "MANUAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "manual"
+            }
+          },
+          "API": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "api"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponseBuildTriggerMetadataEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponseBuildTriggerMetadataProviderType",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          },
+          "GITLAB_INTERNAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab_internal"
+            }
+          },
+          "ORIGIN": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "origin"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponseDeployHook",
+      "value": {
+        "type": "structure",
+        "members": {
+          "deploy_hook_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy hook name (1-58 characters)."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponsePullRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "closed_on": {
+            "target": "smithy.api#String"
+          },
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "pull_request_url": {
+            "target": "smithy.api#String"
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponseStatus",
+      "value": {
+        "type": "enum",
+        "members": {
+          "QUEUED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "queued"
+            }
+          },
+          "INITIALIZING": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "initializing"
+            }
+          },
+          "RUNNING": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "running"
+            }
+          },
+          "STOPPED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "stopped"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponseTrigger",
+      "value": {
+        "type": "structure",
+        "members": {
+          "branch_excludes": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponseTriggerBranchExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Branch patterns that must not start builds."
+            }
+          },
+          "branch_includes": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponseTriggerBranchIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Branch patterns that can start builds."
+            }
+          },
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "deleted_on": {
+            "target": "smithy.api#String"
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "external_script_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "System-generated tag of the Worker. This is not the Worker name."
+            }
+          },
+          "modified_on": {
+            "target": "smithy.api#String"
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponseTriggerPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponseTriggerPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "repo_connection": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponseTriggerRepoConnection"
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          },
+          "trigger_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the build trigger."
+            }
+          },
+          "trigger_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Trigger UUID."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponseTriggerBranchExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponseTriggerBranchIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponseTriggerPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponseTriggerPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponseTriggerRepoConnection",
+      "value": {
+        "type": "structure",
+        "members": {
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "deleted_on": {
+            "target": "smithy.api#String"
+          },
+          "modified_on": {
+            "target": "smithy.api#String"
+          },
+          "provider_account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific identifier of the account or namespace that owns the repository."
+            }
+          },
+          "provider_account_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the account or namespace that owns the repository."
+            }
+          },
+          "provider_type": {
+            "target": "com.cloudflare.workers_builds#CreateBuildResponseTriggerRepoConnectionProviderType",
+            "traits": {
+              "smithy.api#documentation": "Source control provider."
+            }
+          },
+          "repo_connection_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository connection UUID."
+            }
+          },
+          "repo_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific repository identifier."
+            }
+          },
+          "repo_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable repository name."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuildResponseTriggerRepoConnectionProviderType",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          },
+          "GITLAB_INTERNAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab_internal"
+            }
+          },
+          "ORIGIN": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "origin"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Account identifier.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Script tag of the Worker.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "preview_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "ID of the Preview.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch name (required if commit_hash not provided)"
+            }
+          },
+          "commit_hash": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git commit hash (required if branch not provided)"
+            }
+          },
+          "seed_repo": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildRequestSeedRepo",
+            "traits": {
+              "smithy.api#documentation": "Optional repository and file overrides used to seed this build."
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#input": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildRequestSeedRepo",
+      "value": {
+        "type": "structure",
+        "members": {
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository branch to seed."
+            }
+          },
+          "files": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildRequestSeedRepoFilesList",
+            "traits": {
+              "smithy.api#documentation": "Files to add or replace for this build. Maximum 2."
+            }
+          },
+          "owner": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository owner or namespace.",
+              "smithy.api#required": {}
+            }
+          },
+          "path": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Path within the repository to seed."
+            }
+          },
+          "provider": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildRequestSeedRepoProvider",
+            "traits": {
+              "smithy.api#documentation": "Source control provider for the seed repository.",
+              "smithy.api#required": {}
+            }
+          },
+          "repository": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository name.",
+              "smithy.api#required": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildRequestSeedRepoFilesItem",
+      "value": {
+        "type": "structure",
+        "members": {
+          "content": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          },
+          "filename": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          },
+          "isBase64": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether content is Base64-encoded."
+            }
+          },
+          "replace": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Existing text in the target file to replace with content."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildRequestSeedRepoFilesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "com.cloudflare.workers_builds#CreatePreviewBuildRequestSeedRepoFilesItem"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildRequestSeedRepoProvider",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponse",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_outcome": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponseBuildOutcome"
+          },
+          "build_trigger_metadata": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponseBuildTriggerMetadata"
+          },
+          "build_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Build UUID."
+            }
+          },
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "deploy_hook": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponseDeployHook"
+          },
+          "initializing_on": {
+            "target": "smithy.api#String"
+          },
+          "modified_on": {
+            "target": "smithy.api#String"
+          },
+          "preview_url": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "URL serving the Worker version this build deployed. Only returned by Get build by UUID, and only once the build has produced a preview artifact."
+            }
+          },
+          "pull_request": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponsePullRequest"
+          },
+          "running_on": {
+            "target": "smithy.api#String"
+          },
+          "status": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponseStatus"
+          },
+          "stopped_on": {
+            "target": "smithy.api#String"
+          },
+          "trigger": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponseTrigger",
+            "traits": {
+              "smithy.api#documentation": "Trigger information without build_token_uuid"
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#output": {},
+          "smithy.api#documentation": "Unwrapped `result` payload of the Cloudflare v4 response envelope."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponseBuildOutcome",
+      "value": {
+        "type": "enum",
+        "members": {
+          "SUCCESS": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "success"
+            }
+          },
+          "FAIL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "fail"
+            }
+          },
+          "SKIPPED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "skipped"
+            }
+          },
+          "CANCELLED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "cancelled"
+            }
+          },
+          "TERMINATED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "terminated"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponseBuildTriggerMetadata",
+      "value": {
+        "type": "structure",
+        "members": {
+          "author": {
+            "target": "smithy.api#String"
+          },
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch name."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_name": {
+            "target": "smithy.api#String"
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "build_trigger_source": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponseBuildTriggerMetadataBuildTriggerSource"
+          },
+          "commit_hash": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git commit hash"
+            }
+          },
+          "commit_message": {
+            "target": "smithy.api#String"
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponseBuildTriggerMetadataEnvironmentVariablesMap"
+          },
+          "provider_account_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the account or namespace that owns the repository."
+            }
+          },
+          "provider_type": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponseBuildTriggerMetadataProviderType",
+            "traits": {
+              "smithy.api#documentation": "Source control provider."
+            }
+          },
+          "repo_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable repository name."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponseBuildTriggerMetadataBuildTriggerSource",
+      "value": {
+        "type": "enum",
+        "members": {
+          "PUSH": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "push"
+            }
+          },
+          "PULL_REQUEST": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "pull_request"
+            }
+          },
+          "MANUAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "manual"
+            }
+          },
+          "API": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "api"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponseBuildTriggerMetadataEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponseBuildTriggerMetadataProviderType",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          },
+          "GITLAB_INTERNAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab_internal"
+            }
+          },
+          "ORIGIN": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "origin"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponseDeployHook",
+      "value": {
+        "type": "structure",
+        "members": {
+          "deploy_hook_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy hook name (1-58 characters)."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponsePullRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "closed_on": {
+            "target": "smithy.api#String"
+          },
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "pull_request_url": {
+            "target": "smithy.api#String"
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponseStatus",
+      "value": {
+        "type": "enum",
+        "members": {
+          "QUEUED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "queued"
+            }
+          },
+          "INITIALIZING": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "initializing"
+            }
+          },
+          "RUNNING": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "running"
+            }
+          },
+          "STOPPED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "stopped"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponseTrigger",
+      "value": {
+        "type": "structure",
+        "members": {
+          "branch_excludes": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponseTriggerBranchExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Branch patterns that must not start builds."
+            }
+          },
+          "branch_includes": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponseTriggerBranchIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Branch patterns that can start builds."
+            }
+          },
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "deleted_on": {
+            "target": "smithy.api#String"
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "external_script_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "System-generated tag of the Worker. This is not the Worker name."
+            }
+          },
+          "modified_on": {
+            "target": "smithy.api#String"
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponseTriggerPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponseTriggerPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "repo_connection": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponseTriggerRepoConnection"
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          },
+          "trigger_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the build trigger."
+            }
+          },
+          "trigger_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Trigger UUID."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponseTriggerBranchExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponseTriggerBranchIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponseTriggerPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponseTriggerPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponseTriggerRepoConnection",
+      "value": {
+        "type": "structure",
+        "members": {
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "deleted_on": {
+            "target": "smithy.api#String"
+          },
+          "modified_on": {
+            "target": "smithy.api#String"
+          },
+          "provider_account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific identifier of the account or namespace that owns the repository."
+            }
+          },
+          "provider_account_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the account or namespace that owns the repository."
+            }
+          },
+          "provider_type": {
+            "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponseTriggerRepoConnectionProviderType",
+            "traits": {
+              "smithy.api#documentation": "Source control provider."
+            }
+          },
+          "repo_connection_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository connection UUID."
+            }
+          },
+          "repo_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific repository identifier."
+            }
+          },
+          "repo_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable repository name."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuildResponseTriggerRepoConnectionProviderType",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          },
+          "GITLAB_INTERNAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab_internal"
+            }
+          },
+          "ORIGIN": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "origin"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Account identifier.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "git_repository": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerRequestGitRepository",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          },
+          "previews_base_config": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerRequestPreviewsBaseConfig",
+            "traits": {
+              "smithy.api#documentation": "Build and deploy settings when creating a Worker build configuration",
+              "smithy.api#required": {}
+            }
+          },
+          "previews_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether Previews are enabled for this Worker",
+              "smithy.api#required": {}
+            }
+          },
+          "production_settings": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerRequestProductionSettings",
+            "traits": {
+              "smithy.api#documentation": "Build and deploy settings when creating a Worker build configuration",
+              "smithy.api#required": {}
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "System-generated tag of the Worker. This is not the Worker name.",
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#input": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerRequestGitRepository",
+      "value": {
+        "type": "structure",
+        "members": {
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch to watch for builds",
+              "smithy.api#required": {}
+            }
+          },
+          "provider_account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific identifier of the account or namespace that owns the repository.",
+              "smithy.api#required": {}
+            }
+          },
+          "provider_account_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the account or namespace that owns the repository.",
+              "smithy.api#required": {}
+            }
+          },
+          "provider_type": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerRequestGitRepositoryProviderType",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          },
+          "repo_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific repository identifier.",
+              "smithy.api#required": {}
+            }
+          },
+          "repo_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable repository name.",
+              "smithy.api#required": {}
+            }
+          },
+          "grant_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Grant ID required for grant-backed providers"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerRequestGitRepositoryProviderType",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          },
+          "GITLAB_INTERNAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab_internal"
+            }
+          },
+          "ORIGIN": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "origin"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerRequestPreviewsBaseConfig",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker.",
+              "smithy.api#required": {}
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker.",
+              "smithy.api#required": {}
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker.",
+              "smithy.api#required": {}
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesMap",
+            "traits": {
+              "smithy.api#documentation": "Map of environment-variable names to build-time values. Names must begin with a letter or underscore and contain only letters, numbers, and underscores."
+            }
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerRequestPreviewsBaseConfigPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerRequestPreviewsBaseConfigPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible.",
+              "smithy.api#required": {}
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value made available to the build. Maximum length is 5000 characters.",
+              "smithy.api#required": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerRequestPreviewsBaseConfigPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerRequestPreviewsBaseConfigPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerRequestProductionSettings",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker.",
+              "smithy.api#required": {}
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker.",
+              "smithy.api#required": {}
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker.",
+              "smithy.api#required": {}
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerRequestProductionSettingsEnvironmentVariablesMap",
+            "traits": {
+              "smithy.api#documentation": "Map of environment-variable names to build-time values. Names must begin with a letter or underscore and contain only letters, numbers, and underscores."
+            }
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerRequestProductionSettingsPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerRequestProductionSettingsPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerRequestProductionSettingsEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#CreateWorkerRequestProductionSettingsEnvironmentVariablesValue"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerRequestProductionSettingsEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible.",
+              "smithy.api#required": {}
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value made available to the build. Maximum length is 5000 characters.",
+              "smithy.api#required": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerRequestProductionSettingsPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerRequestProductionSettingsPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerResponse",
+      "value": {
+        "type": "structure",
+        "members": {
+          "git_repository": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerResponseGitRepository",
+            "traits": {
+              "smithy.api#documentation": "Git repository details linked to a Worker script build configuration"
+            }
+          },
+          "previews_base_config": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerResponsePreviewsBaseConfig",
+            "traits": {
+              "smithy.api#documentation": "Build and deploy settings for a Worker script environment"
+            }
+          },
+          "previews_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether Previews are enabled for this Worker"
+            }
+          },
+          "production_settings": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerResponseProductionSettings",
+            "traits": {
+              "smithy.api#documentation": "Build and deploy settings for a Worker script environment"
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "System-generated tag of the Worker. This is not the Worker name."
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#output": {},
+          "smithy.api#documentation": "Unwrapped `result` payload of the Cloudflare v4 response envelope."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerResponseGitRepository",
+      "value": {
+        "type": "structure",
+        "members": {
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch to watch for builds"
+            }
+          },
+          "grant_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Internal grant ID for GitLab internal integrations"
+            }
+          },
+          "provider_account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific identifier of the account or namespace that owns the repository."
+            }
+          },
+          "provider_account_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the account or namespace that owns the repository."
+            }
+          },
+          "provider_type": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerResponseGitRepositoryProviderType",
+            "traits": {
+              "smithy.api#documentation": "Source control provider."
+            }
+          },
+          "repo_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific repository identifier."
+            }
+          },
+          "repo_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable repository name."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerResponseGitRepositoryProviderType",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          },
+          "GITLAB_INTERNAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab_internal"
+            }
+          },
+          "ORIGIN": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "origin"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerResponsePreviewsBaseConfig",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesMap"
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerResponsePreviewsBaseConfigPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerResponsePreviewsBaseConfigPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "proposed_deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible."
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value is null for secret environment variables"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerResponsePreviewsBaseConfigPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerResponsePreviewsBaseConfigPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerResponseProductionSettings",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerResponseProductionSettingsEnvironmentVariablesMap"
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerResponseProductionSettingsPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#CreateWorkerResponseProductionSettingsPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "proposed_deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerResponseProductionSettingsEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#CreateWorkerResponseProductionSettingsEnvironmentVariablesValue"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerResponseProductionSettingsEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible."
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value is null for secret environment variables"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerResponseProductionSettingsPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorkerResponseProductionSettingsPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#DeleteWorkerRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Account identifier.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Script tag of the Worker.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#input": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#DeleteWorkerResponse",
+      "value": {
+        "type": "structure",
+        "members": {
+          "result": {
+            "target": "smithy.api#Document",
+            "traits": {
+              "com.cloudflare.protocols#envelopePayload": {},
+              "smithy.api#documentation": "The unwrapped `result` payload of the v4 response envelope."
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#output": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetPreviewRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Account identifier.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Script tag of the Worker.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "preview_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "ID of the Preview.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#input": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetPreviewResponse",
+      "value": {
+        "type": "structure",
+        "members": {
+          "auto_build": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether pushes to the git branch build this Preview. Deploy hooks, manual builds, and retries run regardless of this setting."
+            }
+          },
+          "auto_delete": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether deleting the git branch also deletes this Preview."
+            }
+          },
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch name."
+            }
+          },
+          "preview_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "System-generated tag of the Worker. This is not the Worker name."
+            }
+          },
+          "settings": {
+            "target": "com.cloudflare.workers_builds#GetPreviewResponseSettings",
+            "traits": {
+              "smithy.api#documentation": "Build and deploy settings for a Worker script environment"
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#output": {},
+          "smithy.api#documentation": "Unwrapped `result` payload of the Cloudflare v4 response envelope."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetPreviewResponseSettings",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#GetPreviewResponseSettingsEnvironmentVariablesMap"
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#GetPreviewResponseSettingsPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#GetPreviewResponseSettingsPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "proposed_deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetPreviewResponseSettingsEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#GetPreviewResponseSettingsEnvironmentVariablesValue"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetPreviewResponseSettingsEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible."
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value is null for secret environment variables"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetPreviewResponseSettingsPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetPreviewResponseSettingsPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorkerRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Account identifier.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Script tag of the Worker.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#input": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorkerResponse",
+      "value": {
+        "type": "structure",
+        "members": {
+          "git_repository": {
+            "target": "com.cloudflare.workers_builds#GetWorkerResponseGitRepository",
+            "traits": {
+              "smithy.api#documentation": "Git repository details linked to a Worker script build configuration"
+            }
+          },
+          "previews_base_config": {
+            "target": "com.cloudflare.workers_builds#GetWorkerResponsePreviewsBaseConfig",
+            "traits": {
+              "smithy.api#documentation": "Build and deploy settings for a Worker script environment"
+            }
+          },
+          "previews_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether Previews are enabled for this Worker"
+            }
+          },
+          "production_settings": {
+            "target": "com.cloudflare.workers_builds#GetWorkerResponseProductionSettings",
+            "traits": {
+              "smithy.api#documentation": "Build and deploy settings for a Worker script environment"
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "System-generated tag of the Worker. This is not the Worker name."
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#output": {},
+          "smithy.api#documentation": "Unwrapped `result` payload of the Cloudflare v4 response envelope."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorkerResponseGitRepository",
+      "value": {
+        "type": "structure",
+        "members": {
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch to watch for builds"
+            }
+          },
+          "grant_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Internal grant ID for GitLab internal integrations"
+            }
+          },
+          "provider_account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific identifier of the account or namespace that owns the repository."
+            }
+          },
+          "provider_account_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the account or namespace that owns the repository."
+            }
+          },
+          "provider_type": {
+            "target": "com.cloudflare.workers_builds#GetWorkerResponseGitRepositoryProviderType",
+            "traits": {
+              "smithy.api#documentation": "Source control provider."
+            }
+          },
+          "repo_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific repository identifier."
+            }
+          },
+          "repo_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable repository name."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorkerResponseGitRepositoryProviderType",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          },
+          "GITLAB_INTERNAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab_internal"
+            }
+          },
+          "ORIGIN": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "origin"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorkerResponsePreviewsBaseConfig",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#GetWorkerResponsePreviewsBaseConfigEnvironmentVariablesMap"
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#GetWorkerResponsePreviewsBaseConfigPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#GetWorkerResponsePreviewsBaseConfigPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "proposed_deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorkerResponsePreviewsBaseConfigEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#GetWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible."
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value is null for secret environment variables"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorkerResponsePreviewsBaseConfigPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorkerResponsePreviewsBaseConfigPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorkerResponseProductionSettings",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#GetWorkerResponseProductionSettingsEnvironmentVariablesMap"
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#GetWorkerResponseProductionSettingsPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#GetWorkerResponseProductionSettingsPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "proposed_deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorkerResponseProductionSettingsEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#GetWorkerResponseProductionSettingsEnvironmentVariablesValue"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorkerResponseProductionSettingsEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible."
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value is null for secret environment variables"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorkerResponseProductionSettingsPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorkerResponseProductionSettingsPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Account identifier.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Script tag of the Worker.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "preview_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "ID of the Preview.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "page": {
+            "target": "smithy.api#Double",
+            "traits": {
+              "smithy.api#documentation": "Page number for pagination",
+              "smithy.api#httpQuery": "page"
+            }
+          },
+          "per_page": {
+            "target": "smithy.api#Double",
+            "traits": {
+              "smithy.api#documentation": "Number of items per page",
+              "smithy.api#httpQuery": "per_page"
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#input": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResponse",
+      "value": {
+        "type": "structure",
+        "members": {
+          "result": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultList",
+            "traits": {
+              "com.cloudflare.protocols#envelopePayload": {},
+              "smithy.api#documentation": "The unwrapped `result` payload of the v4 response envelope."
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#output": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItem",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_outcome": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemBuildOutcome"
+          },
+          "build_trigger_metadata": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemBuildTriggerMetadata"
+          },
+          "build_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Build UUID."
+            }
+          },
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "deploy_hook": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemDeployHook"
+          },
+          "initializing_on": {
+            "target": "smithy.api#String"
+          },
+          "modified_on": {
+            "target": "smithy.api#String"
+          },
+          "preview_url": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "URL serving the Worker version this build deployed. Only returned by Get build by UUID, and only once the build has produced a preview artifact."
+            }
+          },
+          "pull_request": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemPullRequest"
+          },
+          "running_on": {
+            "target": "smithy.api#String"
+          },
+          "status": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemStatus"
+          },
+          "stopped_on": {
+            "target": "smithy.api#String"
+          },
+          "trigger": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemTrigger",
+            "traits": {
+              "smithy.api#documentation": "Trigger information without build_token_uuid"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemBuildOutcome",
+      "value": {
+        "type": "enum",
+        "members": {
+          "SUCCESS": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "success"
+            }
+          },
+          "FAIL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "fail"
+            }
+          },
+          "SKIPPED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "skipped"
+            }
+          },
+          "CANCELLED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "cancelled"
+            }
+          },
+          "TERMINATED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "terminated"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemBuildTriggerMetadata",
+      "value": {
+        "type": "structure",
+        "members": {
+          "author": {
+            "target": "smithy.api#String"
+          },
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch name."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_name": {
+            "target": "smithy.api#String"
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "build_trigger_source": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemBuildTriggerMetadataBuildTriggerSource"
+          },
+          "commit_hash": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git commit hash"
+            }
+          },
+          "commit_message": {
+            "target": "smithy.api#String"
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemBuildTriggerMetadataEnvironmentVariablesMap"
+          },
+          "provider_account_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the account or namespace that owns the repository."
+            }
+          },
+          "provider_type": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemBuildTriggerMetadataProviderType",
+            "traits": {
+              "smithy.api#documentation": "Source control provider."
+            }
+          },
+          "repo_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable repository name."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemBuildTriggerMetadataBuildTriggerSource",
+      "value": {
+        "type": "enum",
+        "members": {
+          "PUSH": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "push"
+            }
+          },
+          "PULL_REQUEST": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "pull_request"
+            }
+          },
+          "MANUAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "manual"
+            }
+          },
+          "API": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "api"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemBuildTriggerMetadataEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemBuildTriggerMetadataProviderType",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          },
+          "GITLAB_INTERNAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab_internal"
+            }
+          },
+          "ORIGIN": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "origin"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemDeployHook",
+      "value": {
+        "type": "structure",
+        "members": {
+          "deploy_hook_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy hook name (1-58 characters)."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemPullRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "closed_on": {
+            "target": "smithy.api#String"
+          },
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "pull_request_url": {
+            "target": "smithy.api#String"
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemStatus",
+      "value": {
+        "type": "enum",
+        "members": {
+          "QUEUED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "queued"
+            }
+          },
+          "INITIALIZING": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "initializing"
+            }
+          },
+          "RUNNING": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "running"
+            }
+          },
+          "STOPPED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "stopped"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemTrigger",
+      "value": {
+        "type": "structure",
+        "members": {
+          "branch_excludes": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemTriggerBranchExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Branch patterns that must not start builds."
+            }
+          },
+          "branch_includes": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemTriggerBranchIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Branch patterns that can start builds."
+            }
+          },
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "deleted_on": {
+            "target": "smithy.api#String"
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "external_script_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "System-generated tag of the Worker. This is not the Worker name."
+            }
+          },
+          "modified_on": {
+            "target": "smithy.api#String"
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemTriggerPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemTriggerPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "repo_connection": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemTriggerRepoConnection"
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          },
+          "trigger_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the build trigger."
+            }
+          },
+          "trigger_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Trigger UUID."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemTriggerBranchExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemTriggerBranchIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemTriggerPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemTriggerPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemTriggerRepoConnection",
+      "value": {
+        "type": "structure",
+        "members": {
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "deleted_on": {
+            "target": "smithy.api#String"
+          },
+          "modified_on": {
+            "target": "smithy.api#String"
+          },
+          "provider_account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific identifier of the account or namespace that owns the repository."
+            }
+          },
+          "provider_account_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the account or namespace that owns the repository."
+            }
+          },
+          "provider_type": {
+            "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItemTriggerRepoConnectionProviderType",
+            "traits": {
+              "smithy.api#documentation": "Source control provider."
+            }
+          },
+          "repo_connection_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository connection UUID."
+            }
+          },
+          "repo_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific repository identifier."
+            }
+          },
+          "repo_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable repository name."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultItemTriggerRepoConnectionProviderType",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          },
+          "GITLAB_INTERNAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab_internal"
+            }
+          },
+          "ORIGIN": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "origin"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuildsResultList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "com.cloudflare.workers_builds#ListPreviewBuildsResultItem"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewsRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Account identifier.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Script tag of the Worker.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "page": {
+            "target": "smithy.api#Double",
+            "traits": {
+              "smithy.api#documentation": "Page number for pagination",
+              "smithy.api#httpQuery": "page"
+            }
+          },
+          "per_page": {
+            "target": "smithy.api#Double",
+            "traits": {
+              "smithy.api#documentation": "Number of items per page",
+              "smithy.api#httpQuery": "per_page"
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#input": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewsResponse",
+      "value": {
+        "type": "structure",
+        "members": {
+          "result": {
+            "target": "com.cloudflare.workers_builds#ListPreviewsResultList",
+            "traits": {
+              "com.cloudflare.protocols#envelopePayload": {},
+              "smithy.api#documentation": "The unwrapped `result` payload of the v4 response envelope."
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#output": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewsResultItem",
+      "value": {
+        "type": "structure",
+        "members": {
+          "auto_build": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether pushes to the git branch build this Preview. Deploy hooks, manual builds, and retries run regardless of this setting."
+            }
+          },
+          "auto_delete": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether deleting the git branch also deletes this Preview."
+            }
+          },
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch name."
+            }
+          },
+          "preview_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "System-generated tag of the Worker. This is not the Worker name."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewsResultList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "com.cloudflare.workers_builds#ListPreviewsResultItem"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviewsRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Account identifier.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Script tag of the Worker.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy command for the migrated Preview settings. Omit it to have the existing 'wrangler versions upload' command rewritten to 'wrangler preview' automatically, which fails with 400 when the existing command cannot be rewritten."
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#input": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponse",
+      "value": {
+        "type": "structure",
+        "members": {
+          "git_repository": {
+            "target": "com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponseGitRepository",
+            "traits": {
+              "smithy.api#documentation": "Git repository details linked to a Worker script build configuration"
+            }
+          },
+          "previews_base_config": {
+            "target": "com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponsePreviewsBaseConfig",
+            "traits": {
+              "smithy.api#documentation": "Build and deploy settings for a Worker script environment"
+            }
+          },
+          "previews_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether Previews are enabled for this Worker"
+            }
+          },
+          "production_settings": {
+            "target": "com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponseProductionSettings",
+            "traits": {
+              "smithy.api#documentation": "Build and deploy settings for a Worker script environment"
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "System-generated tag of the Worker. This is not the Worker name."
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#output": {},
+          "smithy.api#documentation": "Unwrapped `result` payload of the Cloudflare v4 response envelope."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponseGitRepository",
+      "value": {
+        "type": "structure",
+        "members": {
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch to watch for builds"
+            }
+          },
+          "grant_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Internal grant ID for GitLab internal integrations"
+            }
+          },
+          "provider_account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific identifier of the account or namespace that owns the repository."
+            }
+          },
+          "provider_account_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the account or namespace that owns the repository."
+            }
+          },
+          "provider_type": {
+            "target": "com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponseGitRepositoryProviderType",
+            "traits": {
+              "smithy.api#documentation": "Source control provider."
+            }
+          },
+          "repo_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific repository identifier."
+            }
+          },
+          "repo_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable repository name."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponseGitRepositoryProviderType",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          },
+          "GITLAB_INTERNAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab_internal"
+            }
+          },
+          "ORIGIN": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "origin"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponsePreviewsBaseConfig",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponsePreviewsBaseConfigEnvironmentVariablesMap"
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponsePreviewsBaseConfigPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponsePreviewsBaseConfigPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "proposed_deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponsePreviewsBaseConfigEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponsePreviewsBaseConfigEnvironmentVariablesValue"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponsePreviewsBaseConfigEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible."
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value is null for secret environment variables"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponsePreviewsBaseConfigPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponsePreviewsBaseConfigPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponseProductionSettings",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponseProductionSettingsEnvironmentVariablesMap"
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponseProductionSettingsPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponseProductionSettingsPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "proposed_deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponseProductionSettingsEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponseProductionSettingsEnvironmentVariablesValue"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponseProductionSettingsEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible."
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value is null for secret environment variables"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponseProductionSettingsPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponseProductionSettingsPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#PurgeWorkerBuildCacheRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Account identifier.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Script tag of the Worker.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#input": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#PurgeWorkerBuildCacheResponse",
+      "value": {
+        "type": "structure",
+        "members": {
+          "result": {
+            "target": "smithy.api#Document",
+            "traits": {
+              "com.cloudflare.protocols#envelopePayload": {},
+              "smithy.api#documentation": "The unwrapped `result` payload of the v4 response envelope."
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#output": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Account identifier.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Script tag of the Worker.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "build_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build, as returned by builds list.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#input": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponse",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_outcome": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponseBuildOutcome"
+          },
+          "build_trigger_metadata": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponseBuildTriggerMetadata"
+          },
+          "build_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Build UUID."
+            }
+          },
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "deploy_hook": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponseDeployHook"
+          },
+          "initializing_on": {
+            "target": "smithy.api#String"
+          },
+          "modified_on": {
+            "target": "smithy.api#String"
+          },
+          "preview_url": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "URL serving the Worker version this build deployed. Only returned by Get build by UUID, and only once the build has produced a preview artifact."
+            }
+          },
+          "pull_request": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponsePullRequest"
+          },
+          "running_on": {
+            "target": "smithy.api#String"
+          },
+          "status": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponseStatus"
+          },
+          "stopped_on": {
+            "target": "smithy.api#String"
+          },
+          "trigger": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponseTrigger",
+            "traits": {
+              "smithy.api#documentation": "Trigger information without build_token_uuid"
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#output": {},
+          "smithy.api#documentation": "Unwrapped `result` payload of the Cloudflare v4 response envelope."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponseBuildOutcome",
+      "value": {
+        "type": "enum",
+        "members": {
+          "SUCCESS": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "success"
+            }
+          },
+          "FAIL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "fail"
+            }
+          },
+          "SKIPPED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "skipped"
+            }
+          },
+          "CANCELLED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "cancelled"
+            }
+          },
+          "TERMINATED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "terminated"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponseBuildTriggerMetadata",
+      "value": {
+        "type": "structure",
+        "members": {
+          "author": {
+            "target": "smithy.api#String"
+          },
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch name."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_name": {
+            "target": "smithy.api#String"
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "build_trigger_source": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponseBuildTriggerMetadataBuildTriggerSource"
+          },
+          "commit_hash": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git commit hash"
+            }
+          },
+          "commit_message": {
+            "target": "smithy.api#String"
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponseBuildTriggerMetadataEnvironmentVariablesMap"
+          },
+          "provider_account_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the account or namespace that owns the repository."
+            }
+          },
+          "provider_type": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponseBuildTriggerMetadataProviderType",
+            "traits": {
+              "smithy.api#documentation": "Source control provider."
+            }
+          },
+          "repo_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable repository name."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponseBuildTriggerMetadataBuildTriggerSource",
+      "value": {
+        "type": "enum",
+        "members": {
+          "PUSH": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "push"
+            }
+          },
+          "PULL_REQUEST": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "pull_request"
+            }
+          },
+          "MANUAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "manual"
+            }
+          },
+          "API": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "api"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponseBuildTriggerMetadataEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponseBuildTriggerMetadataProviderType",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          },
+          "GITLAB_INTERNAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab_internal"
+            }
+          },
+          "ORIGIN": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "origin"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponseDeployHook",
+      "value": {
+        "type": "structure",
+        "members": {
+          "deploy_hook_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy hook name (1-58 characters)."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponsePullRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "closed_on": {
+            "target": "smithy.api#String"
+          },
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "pull_request_url": {
+            "target": "smithy.api#String"
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponseStatus",
+      "value": {
+        "type": "enum",
+        "members": {
+          "QUEUED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "queued"
+            }
+          },
+          "INITIALIZING": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "initializing"
+            }
+          },
+          "RUNNING": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "running"
+            }
+          },
+          "STOPPED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "stopped"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponseTrigger",
+      "value": {
+        "type": "structure",
+        "members": {
+          "branch_excludes": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponseTriggerBranchExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Branch patterns that must not start builds."
+            }
+          },
+          "branch_includes": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponseTriggerBranchIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Branch patterns that can start builds."
+            }
+          },
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "deleted_on": {
+            "target": "smithy.api#String"
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "external_script_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "System-generated tag of the Worker. This is not the Worker name."
+            }
+          },
+          "modified_on": {
+            "target": "smithy.api#String"
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponseTriggerPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponseTriggerPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "repo_connection": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponseTriggerRepoConnection"
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          },
+          "trigger_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the build trigger."
+            }
+          },
+          "trigger_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Trigger UUID."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponseTriggerBranchExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponseTriggerBranchIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponseTriggerPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponseTriggerPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponseTriggerRepoConnection",
+      "value": {
+        "type": "structure",
+        "members": {
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "deleted_on": {
+            "target": "smithy.api#String"
+          },
+          "modified_on": {
+            "target": "smithy.api#String"
+          },
+          "provider_account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific identifier of the account or namespace that owns the repository."
+            }
+          },
+          "provider_account_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the account or namespace that owns the repository."
+            }
+          },
+          "provider_type": {
+            "target": "com.cloudflare.workers_builds#RetryBuildResponseTriggerRepoConnectionProviderType",
+            "traits": {
+              "smithy.api#documentation": "Source control provider."
+            }
+          },
+          "repo_connection_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository connection UUID."
+            }
+          },
+          "repo_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific repository identifier."
+            }
+          },
+          "repo_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable repository name."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuildResponseTriggerRepoConnectionProviderType",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          },
+          "GITLAB_INTERNAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab_internal"
+            }
+          },
+          "ORIGIN": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "origin"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdatePreviewRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Account identifier.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Script tag of the Worker.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "preview_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "ID of the Preview.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "auto_build": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether pushes to the git branch build this Preview. Deploy hooks, manual builds, and retries run regardless of this setting."
+            }
+          },
+          "auto_delete": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether deleting the git branch also deletes this Preview."
+            }
+          },
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch this Preview tracks"
+            }
+          },
+          "settings": {
+            "target": "com.cloudflare.workers_builds#UpdatePreviewRequestSettings",
+            "traits": {
+              "smithy.api#documentation": "Partial build settings for updating a Worker build configuration"
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#input": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdatePreviewRequestSettings",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#UpdatePreviewRequestSettingsEnvironmentVariablesMap",
+            "traits": {
+              "smithy.api#documentation": "Environment variable updates. Set the variable entry to null to delete it."
+            }
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#UpdatePreviewRequestSettingsPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#UpdatePreviewRequestSettingsPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdatePreviewRequestSettingsEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#UpdatePreviewRequestSettingsEnvironmentVariablesValue",
+          "traits": {
+            "com.cloudflare.protocols#nullable": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdatePreviewRequestSettingsEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible.",
+              "smithy.api#required": {}
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value made available to the build. Maximum length is 5000 characters.",
+              "smithy.api#required": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdatePreviewRequestSettingsPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdatePreviewRequestSettingsPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdatePreviewResponse",
+      "value": {
+        "type": "structure",
+        "members": {
+          "auto_build": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether pushes to the git branch build this Preview. Deploy hooks, manual builds, and retries run regardless of this setting."
+            }
+          },
+          "auto_delete": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether deleting the git branch also deletes this Preview."
+            }
+          },
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch name."
+            }
+          },
+          "preview_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "System-generated tag of the Worker. This is not the Worker name."
+            }
+          },
+          "settings": {
+            "target": "com.cloudflare.workers_builds#UpdatePreviewResponseSettings",
+            "traits": {
+              "smithy.api#documentation": "Build and deploy settings for a Worker script environment"
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#output": {},
+          "smithy.api#documentation": "Unwrapped `result` payload of the Cloudflare v4 response envelope."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdatePreviewResponseSettings",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#UpdatePreviewResponseSettingsEnvironmentVariablesMap"
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#UpdatePreviewResponseSettingsPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#UpdatePreviewResponseSettingsPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "proposed_deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdatePreviewResponseSettingsEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#UpdatePreviewResponseSettingsEnvironmentVariablesValue"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdatePreviewResponseSettingsEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible."
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value is null for secret environment variables"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdatePreviewResponseSettingsPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdatePreviewResponseSettingsPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerRequest",
+      "value": {
+        "type": "structure",
+        "members": {
+          "account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Account identifier.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Script tag of the Worker.",
+              "smithy.api#httpLabel": {},
+              "smithy.api#required": {}
+            }
+          },
+          "patch_existing_previews": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Apply a previews_base_config patch to every existing Preview of the Worker as well as to the base config.",
+              "smithy.api#httpQuery": "patch_existing_previews"
+            }
+          },
+          "git_repository": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerRequestGitRepository",
+            "traits": {
+              "smithy.api#documentation": "Git repository settings to update"
+            }
+          },
+          "previews_base_config": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerRequestPreviewsBaseConfig",
+            "traits": {
+              "smithy.api#documentation": "Partial build settings for updating a Worker build configuration"
+            }
+          },
+          "previews_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Enable or disable Previews for this Worker. Enabling requires previews_base_config to already exist or to be sent in the same request."
+            }
+          },
+          "production_settings": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerRequestProductionSettings",
+            "traits": {
+              "smithy.api#documentation": "Partial build settings for updating a Worker build configuration"
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#input": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerRequestGitRepository",
+      "value": {
+        "type": "structure",
+        "members": {
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "New git branch to watch for builds"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerRequestPreviewsBaseConfig",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerRequestPreviewsBaseConfigEnvironmentVariablesMap",
+            "traits": {
+              "smithy.api#documentation": "Environment variable updates. Set the variable entry to null to delete it."
+            }
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerRequestPreviewsBaseConfigPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerRequestPreviewsBaseConfigPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerRequestPreviewsBaseConfigEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#UpdateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue",
+          "traits": {
+            "com.cloudflare.protocols#nullable": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible.",
+              "smithy.api#required": {}
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value made available to the build. Maximum length is 5000 characters.",
+              "smithy.api#required": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerRequestPreviewsBaseConfigPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerRequestPreviewsBaseConfigPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerRequestProductionSettings",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerRequestProductionSettingsEnvironmentVariablesMap",
+            "traits": {
+              "smithy.api#documentation": "Environment variable updates. Set the variable entry to null to delete it."
+            }
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerRequestProductionSettingsPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerRequestProductionSettingsPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerRequestProductionSettingsEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#UpdateWorkerRequestProductionSettingsEnvironmentVariablesValue",
+          "traits": {
+            "com.cloudflare.protocols#nullable": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerRequestProductionSettingsEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible.",
+              "smithy.api#required": {}
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value made available to the build. Maximum length is 5000 characters.",
+              "smithy.api#required": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerRequestProductionSettingsPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerRequestProductionSettingsPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerResponse",
+      "value": {
+        "type": "structure",
+        "members": {
+          "git_repository": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerResponseGitRepository",
+            "traits": {
+              "smithy.api#documentation": "Git repository details linked to a Worker script build configuration"
+            }
+          },
+          "previews_base_config": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerResponsePreviewsBaseConfig",
+            "traits": {
+              "smithy.api#documentation": "Build and deploy settings for a Worker script environment"
+            }
+          },
+          "previews_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether Previews are enabled for this Worker"
+            }
+          },
+          "production_settings": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerResponseProductionSettings",
+            "traits": {
+              "smithy.api#documentation": "Build and deploy settings for a Worker script environment"
+            }
+          },
+          "script_tag": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "System-generated tag of the Worker. This is not the Worker name."
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#output": {},
+          "smithy.api#documentation": "Unwrapped `result` payload of the Cloudflare v4 response envelope."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerResponseGitRepository",
+      "value": {
+        "type": "structure",
+        "members": {
+          "branch": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Git branch to watch for builds"
+            }
+          },
+          "grant_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Internal grant ID for GitLab internal integrations"
+            }
+          },
+          "provider_account_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific identifier of the account or namespace that owns the repository."
+            }
+          },
+          "provider_account_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable name of the account or namespace that owns the repository."
+            }
+          },
+          "provider_type": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerResponseGitRepositoryProviderType",
+            "traits": {
+              "smithy.api#documentation": "Source control provider."
+            }
+          },
+          "repo_id": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Provider-specific repository identifier."
+            }
+          },
+          "repo_name": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Human-readable repository name."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerResponseGitRepositoryProviderType",
+      "value": {
+        "type": "enum",
+        "members": {
+          "GITHUB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "github"
+            }
+          },
+          "GITLAB": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab"
+            }
+          },
+          "GITLAB_INTERNAL": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "gitlab_internal"
+            }
+          },
+          "ORIGIN": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "origin"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerResponsePreviewsBaseConfig",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerResponsePreviewsBaseConfigEnvironmentVariablesMap"
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerResponsePreviewsBaseConfigPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerResponsePreviewsBaseConfigPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "proposed_deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerResponsePreviewsBaseConfigEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#UpdateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible."
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value is null for secret environment variables"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerResponsePreviewsBaseConfigPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerResponsePreviewsBaseConfigPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerResponseProductionSettings",
+      "value": {
+        "type": "structure",
+        "members": {
+          "build_caching_enabled": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether builds reuse cached dependencies and build artifacts."
+            }
+          },
+          "build_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to build the Worker."
+            }
+          },
+          "build_token_uuid": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "UUID of the build token used when deploying the Worker."
+            }
+          },
+          "deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Command to deploy the Worker."
+            }
+          },
+          "environment_variables": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerResponseProductionSettingsEnvironmentVariablesMap"
+          },
+          "path_excludes": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerResponseProductionSettingsPathExcludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that must not start builds."
+            }
+          },
+          "path_includes": {
+            "target": "com.cloudflare.workers_builds#UpdateWorkerResponseProductionSettingsPathIncludesList",
+            "traits": {
+              "smithy.api#documentation": "Path patterns that can start builds."
+            }
+          },
+          "proposed_deploy_command": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command."
+            }
+          },
+          "root_directory": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Repository directory in which build and deploy commands run."
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerResponseProductionSettingsEnvironmentVariablesMap",
+      "value": {
+        "type": "map",
+        "key": {
+          "target": "smithy.api#String"
+        },
+        "value": {
+          "target": "com.cloudflare.workers_builds#UpdateWorkerResponseProductionSettingsEnvironmentVariablesValue"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerResponseProductionSettingsEnvironmentVariablesValue",
+      "value": {
+        "type": "structure",
+        "members": {
+          "created_on": {
+            "target": "smithy.api#String"
+          },
+          "is_secret": {
+            "target": "smithy.api#Boolean",
+            "traits": {
+              "smithy.api#documentation": "Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible."
+            }
+          },
+          "value": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#documentation": "Value is null for secret environment variables"
+            }
+          }
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerResponseProductionSettingsPathExcludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorkerResponseProductionSettingsPathIncludesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateBuild",
+      "value": {
+        "type": "operation",
+        "input": {
+          "target": "com.cloudflare.workers_builds#CreateBuildRequest"
+        },
+        "output": {
+          "target": "com.cloudflare.workers_builds#CreateBuildResponse"
+        },
+        "traits": {
+          "smithy.api#http": {
+            "method": "POST",
+            "uri": "/accounts/{account_id}/builds/workers/{external_script_id}/builds",
+            "code": 200
+          },
+          "smithy.api#documentation": "Start a production build for a branch or commit."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreatePreviewBuild",
+      "value": {
+        "type": "operation",
+        "input": {
+          "target": "com.cloudflare.workers_builds#CreatePreviewBuildRequest"
+        },
+        "output": {
+          "target": "com.cloudflare.workers_builds#CreatePreviewBuildResponse"
+        },
+        "traits": {
+          "smithy.api#http": {
+            "method": "POST",
+            "uri": "/accounts/{account_id}/builds/workers/{script_tag}/previews/{preview_id}/builds",
+            "code": 200
+          },
+          "smithy.api#documentation": "Trigger a build for a single Preview."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#CreateWorker",
+      "value": {
+        "type": "operation",
+        "input": {
+          "target": "com.cloudflare.workers_builds#CreateWorkerRequest"
+        },
+        "output": {
+          "target": "com.cloudflare.workers_builds#CreateWorkerResponse"
+        },
+        "traits": {
+          "smithy.api#http": {
+            "method": "POST",
+            "uri": "/accounts/{account_id}/builds/workers",
+            "code": 201
+          },
+          "smithy.api#documentation": "Connect a Worker tag to a repository and production build settings."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#DeleteWorker",
+      "value": {
+        "type": "operation",
+        "input": {
+          "target": "com.cloudflare.workers_builds#DeleteWorkerRequest"
+        },
+        "output": {
+          "target": "com.cloudflare.workers_builds#DeleteWorkerResponse"
+        },
+        "traits": {
+          "smithy.api#http": {
+            "method": "DELETE",
+            "uri": "/accounts/{account_id}/builds/workers/{script_tag}",
+            "code": 200
+          },
+          "smithy.api#documentation": "Delete build settings and triggers for a Worker tag and cancel unfinished builds. The Worker is not deleted.",
+          "smithy.api#idempotent": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetPreview",
+      "value": {
+        "type": "operation",
+        "input": {
+          "target": "com.cloudflare.workers_builds#GetPreviewRequest"
+        },
+        "output": {
+          "target": "com.cloudflare.workers_builds#GetPreviewResponse"
+        },
+        "traits": {
+          "smithy.api#http": {
+            "method": "GET",
+            "uri": "/accounts/{account_id}/builds/workers/{script_tag}/previews/{preview_id}",
+            "code": 200
+          },
+          "smithy.api#documentation": "Retrieve a single Preview of a Worker, including the build settings it currently uses.",
+          "smithy.api#readonly": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#GetWorker",
+      "value": {
+        "type": "operation",
+        "input": {
+          "target": "com.cloudflare.workers_builds#GetWorkerRequest"
+        },
+        "output": {
+          "target": "com.cloudflare.workers_builds#GetWorkerResponse"
+        },
+        "traits": {
+          "smithy.api#http": {
+            "method": "GET",
+            "uri": "/accounts/{account_id}/builds/workers/{script_tag}",
+            "code": 200
+          },
+          "smithy.api#documentation": "Retrieve the repository and production build settings associated with a Worker tag.",
+          "smithy.api#readonly": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviewBuilds",
+      "value": {
+        "type": "operation",
+        "input": {
+          "target": "com.cloudflare.workers_builds#ListPreviewBuildsRequest"
+        },
+        "output": {
+          "target": "com.cloudflare.workers_builds#ListPreviewBuildsResponse"
+        },
+        "traits": {
+          "smithy.api#http": {
+            "method": "GET",
+            "uri": "/accounts/{account_id}/builds/workers/{script_tag}/previews/{preview_id}/builds",
+            "code": 200
+          },
+          "smithy.api#documentation": "List the builds of a single Preview with pagination.",
+          "smithy.api#readonly": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#ListPreviews",
+      "value": {
+        "type": "operation",
+        "input": {
+          "target": "com.cloudflare.workers_builds#ListPreviewsRequest"
+        },
+        "output": {
+          "target": "com.cloudflare.workers_builds#ListPreviewsResponse"
+        },
+        "traits": {
+          "smithy.api#http": {
+            "method": "GET",
+            "uri": "/accounts/{account_id}/builds/workers/{script_tag}/previews",
+            "code": 200
+          },
+          "smithy.api#documentation": "List the Previews of a Worker with pagination.",
+          "smithy.api#readonly": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#MigrateWorkerToPreviews",
+      "value": {
+        "type": "operation",
+        "input": {
+          "target": "com.cloudflare.workers_builds#MigrateWorkerToPreviewsRequest"
+        },
+        "output": {
+          "target": "com.cloudflare.workers_builds#MigrateWorkerToPreviewsResponse"
+        },
+        "traits": {
+          "smithy.api#http": {
+            "method": "POST",
+            "uri": "/accounts/{account_id}/builds/workers/{script_tag}/migrate_to_previews",
+            "code": 200
+          },
+          "smithy.api#documentation": "Migrate a Worker's legacy non-production trigger to Previews. The legacy build settings become the Previews base config and the legacy trigger is removed."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#PurgeWorkerBuildCache",
+      "value": {
+        "type": "operation",
+        "input": {
+          "target": "com.cloudflare.workers_builds#PurgeWorkerBuildCacheRequest"
+        },
+        "output": {
+          "target": "com.cloudflare.workers_builds#PurgeWorkerBuildCacheResponse"
+        },
+        "traits": {
+          "smithy.api#http": {
+            "method": "POST",
+            "uri": "/accounts/{account_id}/builds/workers/{script_tag}/purge_build_cache",
+            "code": 200
+          },
+          "smithy.api#documentation": "Delete cached dependencies and build artifacts for a Worker's production and Preview builds."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#RetryBuild",
+      "value": {
+        "type": "operation",
+        "input": {
+          "target": "com.cloudflare.workers_builds#RetryBuildRequest"
+        },
+        "output": {
+          "target": "com.cloudflare.workers_builds#RetryBuildResponse"
+        },
+        "traits": {
+          "smithy.api#http": {
+            "method": "POST",
+            "uri": "/accounts/{account_id}/builds/workers/{script_tag}/builds/{build_uuid}/retry",
+            "code": 200
+          },
+          "smithy.api#documentation": "Start a new build from the branch and commit of a stopped build."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdatePreview",
+      "value": {
+        "type": "operation",
+        "input": {
+          "target": "com.cloudflare.workers_builds#UpdatePreviewRequest"
+        },
+        "output": {
+          "target": "com.cloudflare.workers_builds#UpdatePreviewResponse"
+        },
+        "traits": {
+          "smithy.api#http": {
+            "method": "PATCH",
+            "uri": "/accounts/{account_id}/builds/workers/{script_tag}/previews/{preview_id}",
+            "code": 200
+          },
+          "smithy.api#documentation": "Update a single Preview of a Worker. Supports partial updates to the tracked branch, the automation flags, and the build settings."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.workers_builds#UpdateWorker",
+      "value": {
+        "type": "operation",
+        "input": {
+          "target": "com.cloudflare.workers_builds#UpdateWorkerRequest"
+        },
+        "output": {
+          "target": "com.cloudflare.workers_builds#UpdateWorkerResponse"
+        },
+        "traits": {
+          "smithy.api#http": {
+            "method": "PATCH",
+            "uri": "/accounts/{account_id}/builds/workers/{script_tag}",
+            "code": 200
+          },
+          "smithy.api#documentation": "Update the build configuration for a Worker script. Supports partial updates to git repository settings, production build settings, and Preview settings."
+        }
+      }
+    }
+  ]
+}

@@ -60,6 +60,329 @@ export interface CancelBuildResponse {
   buildUuid?: string | null | undefined;
   stoppedOn?: string | null | undefined;
 }
+export interface CreateBuildRequestSeedRepoFilesItem {
+  content: string;
+  filename: string;
+  /** Whether content is Base64-encoded. */
+  isBase64?: boolean | undefined;
+  /** Existing text in the target file to replace with content. */
+  replace?: string | undefined;
+}
+export type CreateBuildRequestSeedRepoFilesList = Array<CreateBuildRequestSeedRepoFilesItem>;
+export type CreateBuildRequestSeedRepoProvider = "github" | "gitlab";
+export interface CreateBuildRequestSeedRepo {
+  /** Repository branch to seed. */
+  branch?: string | undefined;
+  /** Files to add or replace for this build. Maximum 2. */
+  files?: CreateBuildRequestSeedRepoFilesList | undefined;
+  /** Repository owner or namespace. */
+  owner: string;
+  /** Path within the repository to seed. */
+  path?: string | undefined;
+  /** Source control provider for the seed repository. */
+  provider: CreateBuildRequestSeedRepoProvider | (string & {});
+  /** Repository name. */
+  repository: string;
+}
+export interface CreateBuildRequest {
+  /** Account identifier. */
+  accountId: string;
+  /** Script tag of the Worker. */
+  externalScriptId: string;
+  /** Git branch name (required if commit_hash not provided) */
+  branch?: string | undefined;
+  /** Git commit hash (required if branch not provided) */
+  commitHash?: string | undefined;
+  /** Optional repository and file overrides used to seed this build. */
+  seedRepo?: CreateBuildRequestSeedRepo | undefined;
+}
+export type CreateBuildResponseBuildOutcome =
+  | "success"
+  | "fail"
+  | "skipped"
+  | "cancelled"
+  | "terminated";
+export type CreateBuildResponseBuildTriggerMetadataBuildTriggerSource =
+  | "push"
+  | "pull_request"
+  | "manual"
+  | "api";
+export type CreateBuildResponseBuildTriggerMetadataEnvironmentVariablesMap = {
+  [key: string]: string | undefined;
+};
+export type CreateBuildResponseBuildTriggerMetadataProviderType =
+  | "github"
+  | "gitlab"
+  | "gitlab_internal"
+  | "origin";
+export interface CreateBuildResponseBuildTriggerMetadata {
+  author?: string | null | undefined;
+  /** Git branch name. */
+  branch?: string | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  buildTokenName?: string | null | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | null | undefined;
+  buildTriggerSource?: CreateBuildResponseBuildTriggerMetadataBuildTriggerSource | null | undefined;
+  /** Git commit hash */
+  commitHash?: string | null | undefined;
+  commitMessage?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  environmentVariables?:
+    | CreateBuildResponseBuildTriggerMetadataEnvironmentVariablesMap
+    | null
+    | undefined;
+  /** Human-readable name of the account or namespace that owns the repository. */
+  providerAccountName?: string | null | undefined;
+  /** Source control provider. */
+  providerType?: CreateBuildResponseBuildTriggerMetadataProviderType | null | undefined;
+  /** Human-readable repository name. */
+  repoName?: string | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+}
+export interface CreateBuildResponseDeployHook {
+  /** Deploy hook name (1-58 characters). */
+  deployHookName?: string | null | undefined;
+}
+export interface CreateBuildResponsePullRequest {
+  closedOn?: string | null | undefined;
+  createdOn?: string | null | undefined;
+  pullRequestUrl?: string | null | undefined;
+}
+export type CreateBuildResponseStatus = "queued" | "initializing" | "running" | "stopped";
+export type CreateBuildResponseTriggerBranchExcludesList = Array<string>;
+export type CreateBuildResponseTriggerBranchIncludesList = Array<string>;
+export type CreateBuildResponseTriggerPathExcludesList = Array<string>;
+export type CreateBuildResponseTriggerPathIncludesList = Array<string>;
+export type CreateBuildResponseTriggerRepoConnectionProviderType =
+  | "github"
+  | "gitlab"
+  | "gitlab_internal"
+  | "origin";
+export interface CreateBuildResponseTriggerRepoConnection {
+  createdOn?: string | null | undefined;
+  deletedOn?: string | null | undefined;
+  modifiedOn?: string | null | undefined;
+  /** Provider-specific identifier of the account or namespace that owns the repository. */
+  providerAccountId?: string | null | undefined;
+  /** Human-readable name of the account or namespace that owns the repository. */
+  providerAccountName?: string | null | undefined;
+  /** Source control provider. */
+  providerType?: CreateBuildResponseTriggerRepoConnectionProviderType | null | undefined;
+  /** Repository connection UUID. */
+  repoConnectionUuid?: string | null | undefined;
+  /** Provider-specific repository identifier. */
+  repoId?: string | null | undefined;
+  /** Human-readable repository name. */
+  repoName?: string | null | undefined;
+}
+export interface CreateBuildResponseTrigger {
+  /** Branch patterns that must not start builds. */
+  branchExcludes?: CreateBuildResponseTriggerBranchExcludesList | null | undefined;
+  /** Branch patterns that can start builds. */
+  branchIncludes?: CreateBuildResponseTriggerBranchIncludesList | null | undefined;
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  createdOn?: string | null | undefined;
+  deletedOn?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  /** System-generated tag of the Worker. This is not the Worker name. */
+  externalScriptId?: string | null | undefined;
+  modifiedOn?: string | null | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: CreateBuildResponseTriggerPathExcludesList | null | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: CreateBuildResponseTriggerPathIncludesList | null | undefined;
+  repoConnection?: CreateBuildResponseTriggerRepoConnection | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+  /** Human-readable name of the build trigger. */
+  triggerName?: string | null | undefined;
+  /** Trigger UUID. */
+  triggerUuid?: string | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface CreateBuildResponse {
+  buildOutcome?: CreateBuildResponseBuildOutcome | null | undefined;
+  buildTriggerMetadata?: CreateBuildResponseBuildTriggerMetadata | null | undefined;
+  /** Build UUID. */
+  buildUuid?: string | null | undefined;
+  createdOn?: string | null | undefined;
+  deployHook?: CreateBuildResponseDeployHook | null | undefined;
+  initializingOn?: string | null | undefined;
+  modifiedOn?: string | null | undefined;
+  /** URL serving the Worker version this build deployed. Only returned by Get build by UUID, and only once the build has produced a preview artifact. */
+  previewUrl?: string | null | undefined;
+  pullRequest?: CreateBuildResponsePullRequest | null | undefined;
+  runningOn?: string | null | undefined;
+  status?: CreateBuildResponseStatus | null | undefined;
+  stoppedOn?: string | null | undefined;
+  /** Trigger information without build_token_uuid */
+  trigger?: CreateBuildResponseTrigger | null | undefined;
+}
+export type CreatePreviewBuildRequestSeedRepoFilesItem = CreateBuildRequestSeedRepoFilesItem;
+export type CreatePreviewBuildRequestSeedRepoFilesList = Array<CreateBuildRequestSeedRepoFilesItem>;
+export type CreatePreviewBuildRequestSeedRepoProvider = "github" | "gitlab";
+export interface CreatePreviewBuildRequestSeedRepo {
+  /** Repository branch to seed. */
+  branch?: string | undefined;
+  /** Files to add or replace for this build. Maximum 2. */
+  files?: CreatePreviewBuildRequestSeedRepoFilesList | undefined;
+  /** Repository owner or namespace. */
+  owner: string;
+  /** Path within the repository to seed. */
+  path?: string | undefined;
+  /** Source control provider for the seed repository. */
+  provider: CreatePreviewBuildRequestSeedRepoProvider | (string & {});
+  /** Repository name. */
+  repository: string;
+}
+export interface CreatePreviewBuildRequest {
+  /** Account identifier. */
+  accountId: string;
+  /** Script tag of the Worker. */
+  scriptTag: string;
+  /** ID of the Preview. */
+  previewId: string;
+  /** Git branch name (required if commit_hash not provided) */
+  branch?: string | undefined;
+  /** Git commit hash (required if branch not provided) */
+  commitHash?: string | undefined;
+  /** Optional repository and file overrides used to seed this build. */
+  seedRepo?: CreatePreviewBuildRequestSeedRepo | undefined;
+}
+export type CreatePreviewBuildResponseBuildOutcome =
+  | "success"
+  | "fail"
+  | "skipped"
+  | "cancelled"
+  | "terminated";
+export type CreatePreviewBuildResponseBuildTriggerMetadataBuildTriggerSource =
+  | "push"
+  | "pull_request"
+  | "manual"
+  | "api";
+export type CreatePreviewBuildResponseBuildTriggerMetadataEnvironmentVariablesMap = {
+  [key: string]: string | undefined;
+};
+export type CreatePreviewBuildResponseBuildTriggerMetadataProviderType =
+  | "github"
+  | "gitlab"
+  | "gitlab_internal"
+  | "origin";
+export interface CreatePreviewBuildResponseBuildTriggerMetadata {
+  author?: string | null | undefined;
+  /** Git branch name. */
+  branch?: string | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  buildTokenName?: string | null | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | null | undefined;
+  buildTriggerSource?:
+    | CreatePreviewBuildResponseBuildTriggerMetadataBuildTriggerSource
+    | null
+    | undefined;
+  /** Git commit hash */
+  commitHash?: string | null | undefined;
+  commitMessage?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  environmentVariables?:
+    | CreatePreviewBuildResponseBuildTriggerMetadataEnvironmentVariablesMap
+    | null
+    | undefined;
+  /** Human-readable name of the account or namespace that owns the repository. */
+  providerAccountName?: string | null | undefined;
+  /** Source control provider. */
+  providerType?: CreatePreviewBuildResponseBuildTriggerMetadataProviderType | null | undefined;
+  /** Human-readable repository name. */
+  repoName?: string | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+}
+export type CreatePreviewBuildResponseDeployHook = CreateBuildResponseDeployHook;
+export type CreatePreviewBuildResponsePullRequest = CreateBuildResponsePullRequest;
+export type CreatePreviewBuildResponseStatus = "queued" | "initializing" | "running" | "stopped";
+export type CreatePreviewBuildResponseTriggerBranchExcludesList = Array<string>;
+export type CreatePreviewBuildResponseTriggerBranchIncludesList = Array<string>;
+export type CreatePreviewBuildResponseTriggerPathExcludesList = Array<string>;
+export type CreatePreviewBuildResponseTriggerPathIncludesList = Array<string>;
+export type CreatePreviewBuildResponseTriggerRepoConnectionProviderType =
+  | "github"
+  | "gitlab"
+  | "gitlab_internal"
+  | "origin";
+export interface CreatePreviewBuildResponseTriggerRepoConnection {
+  createdOn?: string | null | undefined;
+  deletedOn?: string | null | undefined;
+  modifiedOn?: string | null | undefined;
+  /** Provider-specific identifier of the account or namespace that owns the repository. */
+  providerAccountId?: string | null | undefined;
+  /** Human-readable name of the account or namespace that owns the repository. */
+  providerAccountName?: string | null | undefined;
+  /** Source control provider. */
+  providerType?: CreatePreviewBuildResponseTriggerRepoConnectionProviderType | null | undefined;
+  /** Repository connection UUID. */
+  repoConnectionUuid?: string | null | undefined;
+  /** Provider-specific repository identifier. */
+  repoId?: string | null | undefined;
+  /** Human-readable repository name. */
+  repoName?: string | null | undefined;
+}
+export interface CreatePreviewBuildResponseTrigger {
+  /** Branch patterns that must not start builds. */
+  branchExcludes?: CreatePreviewBuildResponseTriggerBranchExcludesList | null | undefined;
+  /** Branch patterns that can start builds. */
+  branchIncludes?: CreatePreviewBuildResponseTriggerBranchIncludesList | null | undefined;
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  createdOn?: string | null | undefined;
+  deletedOn?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  /** System-generated tag of the Worker. This is not the Worker name. */
+  externalScriptId?: string | null | undefined;
+  modifiedOn?: string | null | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: CreatePreviewBuildResponseTriggerPathExcludesList | null | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: CreatePreviewBuildResponseTriggerPathIncludesList | null | undefined;
+  repoConnection?: CreatePreviewBuildResponseTriggerRepoConnection | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+  /** Human-readable name of the build trigger. */
+  triggerName?: string | null | undefined;
+  /** Trigger UUID. */
+  triggerUuid?: string | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface CreatePreviewBuildResponse {
+  buildOutcome?: CreatePreviewBuildResponseBuildOutcome | null | undefined;
+  buildTriggerMetadata?: CreatePreviewBuildResponseBuildTriggerMetadata | null | undefined;
+  /** Build UUID. */
+  buildUuid?: string | null | undefined;
+  createdOn?: string | null | undefined;
+  deployHook?: CreateBuildResponseDeployHook | null | undefined;
+  initializingOn?: string | null | undefined;
+  modifiedOn?: string | null | undefined;
+  /** URL serving the Worker version this build deployed. Only returned by Get build by UUID, and only once the build has produced a preview artifact. */
+  previewUrl?: string | null | undefined;
+  pullRequest?: CreateBuildResponsePullRequest | null | undefined;
+  runningOn?: string | null | undefined;
+  status?: CreatePreviewBuildResponseStatus | null | undefined;
+  stoppedOn?: string | null | undefined;
+  /** Trigger information without build_token_uuid */
+  trigger?: CreatePreviewBuildResponseTrigger | null | undefined;
+}
 export interface CreateTokenRequest {
   /** Account identifier. */
   accountId: string;
@@ -165,6 +488,190 @@ export interface CreateTriggerResponse {
   /** Trigger UUID. */
   triggerUuid?: string | null | undefined;
 }
+export type CreateWorkerRequestGitRepositoryProviderType =
+  | "github"
+  | "gitlab"
+  | "gitlab_internal"
+  | "origin";
+export interface CreateWorkerRequestGitRepository {
+  /** Git branch to watch for builds */
+  branch: string;
+  /** Provider-specific identifier of the account or namespace that owns the repository. */
+  providerAccountId: string;
+  /** Human-readable name of the account or namespace that owns the repository. */
+  providerAccountName: string;
+  providerType: CreateWorkerRequestGitRepositoryProviderType | (string & {});
+  /** Provider-specific repository identifier. */
+  repoId: string;
+  /** Human-readable repository name. */
+  repoName: string;
+  /** Grant ID required for grant-backed providers */
+  grantId?: string | undefined;
+}
+export interface CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue {
+  /** Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible. */
+  isSecret: boolean;
+  /** Value made available to the build. Maximum length is 5000 characters. */
+  value: string;
+}
+export type CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue | undefined;
+};
+export type CreateWorkerRequestPreviewsBaseConfigPathExcludesList = Array<string>;
+export type CreateWorkerRequestPreviewsBaseConfigPathIncludesList = Array<string>;
+export interface CreateWorkerRequestPreviewsBaseConfig {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | undefined;
+  /** Command to build the Worker. */
+  buildCommand: string;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid: string;
+  /** Command to deploy the Worker. */
+  deployCommand: string;
+  /** Map of environment-variable names to build-time values. Names must begin with a letter or underscore and contain only letters, numbers, and underscores. */
+  environmentVariables?: CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesMap | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: CreateWorkerRequestPreviewsBaseConfigPathExcludesList | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: CreateWorkerRequestPreviewsBaseConfigPathIncludesList | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | undefined;
+}
+export type CreateWorkerRequestProductionSettingsEnvironmentVariablesValue =
+  CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue;
+export type CreateWorkerRequestProductionSettingsEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue | undefined;
+};
+export type CreateWorkerRequestProductionSettingsPathExcludesList = Array<string>;
+export type CreateWorkerRequestProductionSettingsPathIncludesList = Array<string>;
+export interface CreateWorkerRequestProductionSettings {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | undefined;
+  /** Command to build the Worker. */
+  buildCommand: string;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid: string;
+  /** Command to deploy the Worker. */
+  deployCommand: string;
+  /** Map of environment-variable names to build-time values. Names must begin with a letter or underscore and contain only letters, numbers, and underscores. */
+  environmentVariables?: CreateWorkerRequestProductionSettingsEnvironmentVariablesMap | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: CreateWorkerRequestProductionSettingsPathExcludesList | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: CreateWorkerRequestProductionSettingsPathIncludesList | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | undefined;
+}
+export interface CreateWorkerRequest {
+  /** Account identifier. */
+  accountId: string;
+  gitRepository: CreateWorkerRequestGitRepository;
+  /** Build and deploy settings when creating a Worker build configuration */
+  previewsBaseConfig: CreateWorkerRequestPreviewsBaseConfig;
+  /** Whether Previews are enabled for this Worker */
+  previewsEnabled: boolean;
+  /** Build and deploy settings when creating a Worker build configuration */
+  productionSettings: CreateWorkerRequestProductionSettings;
+  /** System-generated tag of the Worker. This is not the Worker name. */
+  scriptTag: string;
+}
+export type CreateWorkerResponseGitRepositoryProviderType =
+  | "github"
+  | "gitlab"
+  | "gitlab_internal"
+  | "origin";
+export interface CreateWorkerResponseGitRepository {
+  /** Git branch to watch for builds */
+  branch?: string | null | undefined;
+  /** Internal grant ID for GitLab internal integrations */
+  grantId?: string | null | undefined;
+  /** Provider-specific identifier of the account or namespace that owns the repository. */
+  providerAccountId?: string | null | undefined;
+  /** Human-readable name of the account or namespace that owns the repository. */
+  providerAccountName?: string | null | undefined;
+  /** Source control provider. */
+  providerType?: CreateWorkerResponseGitRepositoryProviderType | null | undefined;
+  /** Provider-specific repository identifier. */
+  repoId?: string | null | undefined;
+  /** Human-readable repository name. */
+  repoName?: string | null | undefined;
+}
+export interface CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue {
+  createdOn?: string | null | undefined;
+  /** Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible. */
+  isSecret?: boolean | null | undefined;
+  /** Value is null for secret environment variables */
+  value?: string | null | undefined;
+}
+export type CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue | undefined;
+};
+export type CreateWorkerResponsePreviewsBaseConfigPathExcludesList = Array<string>;
+export type CreateWorkerResponsePreviewsBaseConfigPathIncludesList = Array<string>;
+export interface CreateWorkerResponsePreviewsBaseConfig {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  environmentVariables?:
+    | CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesMap
+    | null
+    | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: CreateWorkerResponsePreviewsBaseConfigPathExcludesList | null | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: CreateWorkerResponsePreviewsBaseConfigPathIncludesList | null | undefined;
+  /** Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command. */
+  proposedDeployCommand?: string | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+}
+export type CreateWorkerResponseProductionSettingsEnvironmentVariablesValue =
+  CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue;
+export type CreateWorkerResponseProductionSettingsEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue | undefined;
+};
+export type CreateWorkerResponseProductionSettingsPathExcludesList = Array<string>;
+export type CreateWorkerResponseProductionSettingsPathIncludesList = Array<string>;
+export interface CreateWorkerResponseProductionSettings {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  environmentVariables?:
+    | CreateWorkerResponseProductionSettingsEnvironmentVariablesMap
+    | null
+    | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: CreateWorkerResponseProductionSettingsPathExcludesList | null | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: CreateWorkerResponseProductionSettingsPathIncludesList | null | undefined;
+  /** Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command. */
+  proposedDeployCommand?: string | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface CreateWorkerResponse {
+  /** Git repository details linked to a Worker script build configuration */
+  gitRepository?: CreateWorkerResponseGitRepository | null | undefined;
+  /** Build and deploy settings for a Worker script environment */
+  previewsBaseConfig?: CreateWorkerResponsePreviewsBaseConfig | null | undefined;
+  /** Whether Previews are enabled for this Worker */
+  previewsEnabled?: boolean | null | undefined;
+  /** Build and deploy settings for a Worker script environment */
+  productionSettings?: CreateWorkerResponseProductionSettings | null | undefined;
+  /** System-generated tag of the Worker. This is not the Worker name. */
+  scriptTag?: string | null | undefined;
+}
 export interface DeleteReposConnectionRequest {
   /** Account identifier. */
   accountId: string;
@@ -195,6 +702,13 @@ export interface DeleteTriggersEnvironmentVariableRequest {
   environmentVariableKey: string;
 }
 export type DeleteTriggersEnvironmentVariableResponse = unknown;
+export interface DeleteWorkerRequest {
+  /** Account identifier. */
+  accountId: string;
+  /** Script tag of the Worker. */
+  scriptTag: string;
+}
+export type DeleteWorkerResponse = unknown;
 export interface DeployHooksCreateRequest {
   /** Account identifier. */
   accountId: string;
@@ -382,15 +896,8 @@ export interface GetBuildResponseBuildTriggerMetadata {
   /** Repository directory in which build and deploy commands run. */
   rootDirectory?: string | null | undefined;
 }
-export interface GetBuildResponseDeployHook {
-  /** Deploy hook name (1-58 characters). */
-  deployHookName?: string | null | undefined;
-}
-export interface GetBuildResponsePullRequest {
-  closedOn?: string | null | undefined;
-  createdOn?: string | null | undefined;
-  pullRequestUrl?: string | null | undefined;
-}
+export type GetBuildResponseDeployHook = CreateBuildResponseDeployHook;
+export type GetBuildResponsePullRequest = CreateBuildResponsePullRequest;
 export type GetBuildResponseStatus = "queued" | "initializing" | "running" | "stopped";
 export type GetBuildResponseTriggerBranchExcludesList = Array<string>;
 export type GetBuildResponseTriggerBranchIncludesList = Array<string>;
@@ -453,12 +960,12 @@ export interface GetBuildResponse {
   /** Build UUID. */
   buildUuid?: string | null | undefined;
   createdOn?: string | null | undefined;
-  deployHook?: GetBuildResponseDeployHook | null | undefined;
+  deployHook?: CreateBuildResponseDeployHook | null | undefined;
   initializingOn?: string | null | undefined;
   modifiedOn?: string | null | undefined;
   /** URL serving the Worker version this build deployed. Only returned by Get build by UUID, and only once the build has produced a preview artifact. */
   previewUrl?: string | null | undefined;
-  pullRequest?: GetBuildResponsePullRequest | null | undefined;
+  pullRequest?: CreateBuildResponsePullRequest | null | undefined;
   runningOn?: string | null | undefined;
   status?: GetBuildResponseStatus | null | undefined;
   stoppedOn?: string | null | undefined;
@@ -524,8 +1031,8 @@ export interface GetBuildsByVersionResponseBuildsValueBuildTriggerMetadata {
   /** Repository directory in which build and deploy commands run. */
   rootDirectory?: string | null | undefined;
 }
-export type GetBuildsByVersionResponseBuildsValueDeployHook = GetBuildResponseDeployHook;
-export type GetBuildsByVersionResponseBuildsValuePullRequest = GetBuildResponsePullRequest;
+export type GetBuildsByVersionResponseBuildsValueDeployHook = CreateBuildResponseDeployHook;
+export type GetBuildsByVersionResponseBuildsValuePullRequest = CreateBuildResponsePullRequest;
 export type GetBuildsByVersionResponseBuildsValueStatus =
   | "queued"
   | "initializing"
@@ -603,12 +1110,12 @@ export interface GetBuildsByVersionResponseBuildsValue {
   /** Build UUID. */
   buildUuid?: string | null | undefined;
   createdOn?: string | null | undefined;
-  deployHook?: GetBuildResponseDeployHook | null | undefined;
+  deployHook?: CreateBuildResponseDeployHook | null | undefined;
   initializingOn?: string | null | undefined;
   modifiedOn?: string | null | undefined;
   /** URL serving the Worker version this build deployed. Only returned by Get build by UUID, and only once the build has produced a preview artifact. */
   previewUrl?: string | null | undefined;
-  pullRequest?: GetBuildResponsePullRequest | null | undefined;
+  pullRequest?: CreateBuildResponsePullRequest | null | undefined;
   runningOn?: string | null | undefined;
   status?: GetBuildsByVersionResponseBuildsValueStatus | null | undefined;
   stoppedOn?: string | null | undefined;
@@ -698,8 +1205,8 @@ export interface GetLatestBuildsResponseBuildsValueBuildTriggerMetadata {
   /** Repository directory in which build and deploy commands run. */
   rootDirectory?: string | null | undefined;
 }
-export type GetLatestBuildsResponseBuildsValueDeployHook = GetBuildResponseDeployHook;
-export type GetLatestBuildsResponseBuildsValuePullRequest = GetBuildResponsePullRequest;
+export type GetLatestBuildsResponseBuildsValueDeployHook = CreateBuildResponseDeployHook;
+export type GetLatestBuildsResponseBuildsValuePullRequest = CreateBuildResponsePullRequest;
 export type GetLatestBuildsResponseBuildsValueStatus =
   | "queued"
   | "initializing"
@@ -768,12 +1275,12 @@ export interface GetLatestBuildsResponseBuildsValue {
   /** Build UUID. */
   buildUuid?: string | null | undefined;
   createdOn?: string | null | undefined;
-  deployHook?: GetBuildResponseDeployHook | null | undefined;
+  deployHook?: CreateBuildResponseDeployHook | null | undefined;
   initializingOn?: string | null | undefined;
   modifiedOn?: string | null | undefined;
   /** URL serving the Worker version this build deployed. Only returned by Get build by UUID, and only once the build has produced a preview artifact. */
   previewUrl?: string | null | undefined;
-  pullRequest?: GetBuildResponsePullRequest | null | undefined;
+  pullRequest?: CreateBuildResponsePullRequest | null | undefined;
   runningOn?: string | null | undefined;
   status?: GetLatestBuildsResponseBuildsValueStatus | null | undefined;
   stoppedOn?: string | null | undefined;
@@ -786,6 +1293,53 @@ export type GetLatestBuildsResponseBuildsMap = {
 /** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
 export interface GetLatestBuildsResponse {
   builds?: GetLatestBuildsResponseBuildsMap | null | undefined;
+}
+export interface GetPreviewRequest {
+  /** Account identifier. */
+  accountId: string;
+  /** Script tag of the Worker. */
+  scriptTag: string;
+  /** ID of the Preview. */
+  previewId: string;
+}
+export type GetPreviewResponseSettingsEnvironmentVariablesValue =
+  CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue;
+export type GetPreviewResponseSettingsEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue | undefined;
+};
+export type GetPreviewResponseSettingsPathExcludesList = Array<string>;
+export type GetPreviewResponseSettingsPathIncludesList = Array<string>;
+export interface GetPreviewResponseSettings {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  environmentVariables?: GetPreviewResponseSettingsEnvironmentVariablesMap | null | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: GetPreviewResponseSettingsPathExcludesList | null | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: GetPreviewResponseSettingsPathIncludesList | null | undefined;
+  /** Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command. */
+  proposedDeployCommand?: string | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface GetPreviewResponse {
+  /** Whether pushes to the git branch build this Preview. Deploy hooks, manual builds, and retries run regardless of this setting. */
+  autoBuild?: boolean | null | undefined;
+  /** Whether deleting the git branch also deletes this Preview. */
+  autoDelete?: boolean | null | undefined;
+  /** Git branch name. */
+  branch?: string | null | undefined;
+  /** System-generated tag of the Worker. This is not the Worker name. */
+  previewId?: string | null | undefined;
+  /** Build and deploy settings for a Worker script environment */
+  settings?: GetPreviewResponseSettings | null | undefined;
 }
 export type GetReposConfigAutofillRequestProviderType =
   | "github"
@@ -820,6 +1374,104 @@ export interface GetReposConfigAutofillResponse {
   /** Package manager inferred from repository lockfiles; defaults to npm when none is detected. */
   packageManager?: GetReposConfigAutofillResponsePackageManager | null | undefined;
   scripts?: GetReposConfigAutofillResponseScriptsMap | null | undefined;
+}
+export interface GetWorkerRequest {
+  /** Account identifier. */
+  accountId: string;
+  /** Script tag of the Worker. */
+  scriptTag: string;
+}
+export type GetWorkerResponseGitRepositoryProviderType =
+  | "github"
+  | "gitlab"
+  | "gitlab_internal"
+  | "origin";
+export interface GetWorkerResponseGitRepository {
+  /** Git branch to watch for builds */
+  branch?: string | null | undefined;
+  /** Internal grant ID for GitLab internal integrations */
+  grantId?: string | null | undefined;
+  /** Provider-specific identifier of the account or namespace that owns the repository. */
+  providerAccountId?: string | null | undefined;
+  /** Human-readable name of the account or namespace that owns the repository. */
+  providerAccountName?: string | null | undefined;
+  /** Source control provider. */
+  providerType?: GetWorkerResponseGitRepositoryProviderType | null | undefined;
+  /** Provider-specific repository identifier. */
+  repoId?: string | null | undefined;
+  /** Human-readable repository name. */
+  repoName?: string | null | undefined;
+}
+export type GetWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue =
+  CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue;
+export type GetWorkerResponsePreviewsBaseConfigEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue | undefined;
+};
+export type GetWorkerResponsePreviewsBaseConfigPathExcludesList = Array<string>;
+export type GetWorkerResponsePreviewsBaseConfigPathIncludesList = Array<string>;
+export interface GetWorkerResponsePreviewsBaseConfig {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  environmentVariables?:
+    | GetWorkerResponsePreviewsBaseConfigEnvironmentVariablesMap
+    | null
+    | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: GetWorkerResponsePreviewsBaseConfigPathExcludesList | null | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: GetWorkerResponsePreviewsBaseConfigPathIncludesList | null | undefined;
+  /** Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command. */
+  proposedDeployCommand?: string | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+}
+export type GetWorkerResponseProductionSettingsEnvironmentVariablesValue =
+  CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue;
+export type GetWorkerResponseProductionSettingsEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue | undefined;
+};
+export type GetWorkerResponseProductionSettingsPathExcludesList = Array<string>;
+export type GetWorkerResponseProductionSettingsPathIncludesList = Array<string>;
+export interface GetWorkerResponseProductionSettings {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  environmentVariables?:
+    | GetWorkerResponseProductionSettingsEnvironmentVariablesMap
+    | null
+    | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: GetWorkerResponseProductionSettingsPathExcludesList | null | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: GetWorkerResponseProductionSettingsPathIncludesList | null | undefined;
+  /** Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command. */
+  proposedDeployCommand?: string | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface GetWorkerResponse {
+  /** Git repository details linked to a Worker script build configuration */
+  gitRepository?: GetWorkerResponseGitRepository | null | undefined;
+  /** Build and deploy settings for a Worker script environment */
+  previewsBaseConfig?: GetWorkerResponsePreviewsBaseConfig | null | undefined;
+  /** Whether Previews are enabled for this Worker */
+  previewsEnabled?: boolean | null | undefined;
+  /** Build and deploy settings for a Worker script environment */
+  productionSettings?: GetWorkerResponseProductionSettings | null | undefined;
+  /** System-generated tag of the Worker. This is not the Worker name. */
+  scriptTag?: string | null | undefined;
 }
 export interface ListBuildsRequest {
   /** Account identifier. */
@@ -880,8 +1532,8 @@ export interface ListBuildsResultItemBuildTriggerMetadata {
   /** Repository directory in which build and deploy commands run. */
   rootDirectory?: string | null | undefined;
 }
-export type ListBuildsResultItemDeployHook = GetBuildResponseDeployHook;
-export type ListBuildsResultItemPullRequest = GetBuildResponsePullRequest;
+export type ListBuildsResultItemDeployHook = CreateBuildResponseDeployHook;
+export type ListBuildsResultItemPullRequest = CreateBuildResponsePullRequest;
 export type ListBuildsResultItemStatus = "queued" | "initializing" | "running" | "stopped";
 export type ListBuildsResultItemTriggerBranchExcludesList = Array<string>;
 export type ListBuildsResultItemTriggerBranchIncludesList = Array<string>;
@@ -943,12 +1595,12 @@ export interface ListBuildsResultItem {
   /** Build UUID. */
   buildUuid?: string | null | undefined;
   createdOn?: string | null | undefined;
-  deployHook?: GetBuildResponseDeployHook | null | undefined;
+  deployHook?: CreateBuildResponseDeployHook | null | undefined;
   initializingOn?: string | null | undefined;
   modifiedOn?: string | null | undefined;
   /** URL serving the Worker version this build deployed. Only returned by Get build by UUID, and only once the build has produced a preview artifact. */
   previewUrl?: string | null | undefined;
-  pullRequest?: GetBuildResponsePullRequest | null | undefined;
+  pullRequest?: CreateBuildResponsePullRequest | null | undefined;
   runningOn?: string | null | undefined;
   status?: ListBuildsResultItemStatus | null | undefined;
   stoppedOn?: string | null | undefined;
@@ -957,6 +1609,167 @@ export interface ListBuildsResultItem {
 }
 export type ListBuildsResultList = Array<ListBuildsResultItem>;
 export type ListBuildsResponse = ListBuildsResultList;
+export interface ListPreviewBuildsRequest {
+  /** Account identifier. */
+  accountId: string;
+  /** Script tag of the Worker. */
+  scriptTag: string;
+  /** ID of the Preview. */
+  previewId: string;
+  /** Page number for pagination */
+  page?: number | undefined;
+  /** Number of items per page */
+  perPage?: number | undefined;
+}
+export type ListPreviewBuildsResultItemBuildOutcome =
+  | "success"
+  | "fail"
+  | "skipped"
+  | "cancelled"
+  | "terminated";
+export type ListPreviewBuildsResultItemBuildTriggerMetadataBuildTriggerSource =
+  | "push"
+  | "pull_request"
+  | "manual"
+  | "api";
+export type ListPreviewBuildsResultItemBuildTriggerMetadataEnvironmentVariablesMap = {
+  [key: string]: string | undefined;
+};
+export type ListPreviewBuildsResultItemBuildTriggerMetadataProviderType =
+  | "github"
+  | "gitlab"
+  | "gitlab_internal"
+  | "origin";
+export interface ListPreviewBuildsResultItemBuildTriggerMetadata {
+  author?: string | null | undefined;
+  /** Git branch name. */
+  branch?: string | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  buildTokenName?: string | null | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | null | undefined;
+  buildTriggerSource?:
+    | ListPreviewBuildsResultItemBuildTriggerMetadataBuildTriggerSource
+    | null
+    | undefined;
+  /** Git commit hash */
+  commitHash?: string | null | undefined;
+  commitMessage?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  environmentVariables?:
+    | ListPreviewBuildsResultItemBuildTriggerMetadataEnvironmentVariablesMap
+    | null
+    | undefined;
+  /** Human-readable name of the account or namespace that owns the repository. */
+  providerAccountName?: string | null | undefined;
+  /** Source control provider. */
+  providerType?: ListPreviewBuildsResultItemBuildTriggerMetadataProviderType | null | undefined;
+  /** Human-readable repository name. */
+  repoName?: string | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+}
+export type ListPreviewBuildsResultItemDeployHook = CreateBuildResponseDeployHook;
+export type ListPreviewBuildsResultItemPullRequest = CreateBuildResponsePullRequest;
+export type ListPreviewBuildsResultItemStatus = "queued" | "initializing" | "running" | "stopped";
+export type ListPreviewBuildsResultItemTriggerBranchExcludesList = Array<string>;
+export type ListPreviewBuildsResultItemTriggerBranchIncludesList = Array<string>;
+export type ListPreviewBuildsResultItemTriggerPathExcludesList = Array<string>;
+export type ListPreviewBuildsResultItemTriggerPathIncludesList = Array<string>;
+export type ListPreviewBuildsResultItemTriggerRepoConnectionProviderType =
+  | "github"
+  | "gitlab"
+  | "gitlab_internal"
+  | "origin";
+export interface ListPreviewBuildsResultItemTriggerRepoConnection {
+  createdOn?: string | null | undefined;
+  deletedOn?: string | null | undefined;
+  modifiedOn?: string | null | undefined;
+  /** Provider-specific identifier of the account or namespace that owns the repository. */
+  providerAccountId?: string | null | undefined;
+  /** Human-readable name of the account or namespace that owns the repository. */
+  providerAccountName?: string | null | undefined;
+  /** Source control provider. */
+  providerType?: ListPreviewBuildsResultItemTriggerRepoConnectionProviderType | null | undefined;
+  /** Repository connection UUID. */
+  repoConnectionUuid?: string | null | undefined;
+  /** Provider-specific repository identifier. */
+  repoId?: string | null | undefined;
+  /** Human-readable repository name. */
+  repoName?: string | null | undefined;
+}
+export interface ListPreviewBuildsResultItemTrigger {
+  /** Branch patterns that must not start builds. */
+  branchExcludes?: ListPreviewBuildsResultItemTriggerBranchExcludesList | null | undefined;
+  /** Branch patterns that can start builds. */
+  branchIncludes?: ListPreviewBuildsResultItemTriggerBranchIncludesList | null | undefined;
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  createdOn?: string | null | undefined;
+  deletedOn?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  /** System-generated tag of the Worker. This is not the Worker name. */
+  externalScriptId?: string | null | undefined;
+  modifiedOn?: string | null | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: ListPreviewBuildsResultItemTriggerPathExcludesList | null | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: ListPreviewBuildsResultItemTriggerPathIncludesList | null | undefined;
+  repoConnection?: ListPreviewBuildsResultItemTriggerRepoConnection | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+  /** Human-readable name of the build trigger. */
+  triggerName?: string | null | undefined;
+  /** Trigger UUID. */
+  triggerUuid?: string | null | undefined;
+}
+export interface ListPreviewBuildsResultItem {
+  buildOutcome?: ListPreviewBuildsResultItemBuildOutcome | null | undefined;
+  buildTriggerMetadata?: ListPreviewBuildsResultItemBuildTriggerMetadata | null | undefined;
+  /** Build UUID. */
+  buildUuid?: string | null | undefined;
+  createdOn?: string | null | undefined;
+  deployHook?: CreateBuildResponseDeployHook | null | undefined;
+  initializingOn?: string | null | undefined;
+  modifiedOn?: string | null | undefined;
+  /** URL serving the Worker version this build deployed. Only returned by Get build by UUID, and only once the build has produced a preview artifact. */
+  previewUrl?: string | null | undefined;
+  pullRequest?: CreateBuildResponsePullRequest | null | undefined;
+  runningOn?: string | null | undefined;
+  status?: ListPreviewBuildsResultItemStatus | null | undefined;
+  stoppedOn?: string | null | undefined;
+  /** Trigger information without build_token_uuid */
+  trigger?: ListPreviewBuildsResultItemTrigger | null | undefined;
+}
+export type ListPreviewBuildsResultList = Array<ListPreviewBuildsResultItem>;
+export type ListPreviewBuildsResponse = ListPreviewBuildsResultList;
+export interface ListPreviewsRequest {
+  /** Account identifier. */
+  accountId: string;
+  /** Script tag of the Worker. */
+  scriptTag: string;
+  /** Page number for pagination */
+  page?: number | undefined;
+  /** Number of items per page */
+  perPage?: number | undefined;
+}
+export interface ListPreviewsResultItem {
+  /** Whether pushes to the git branch build this Preview. Deploy hooks, manual builds, and retries run regardless of this setting. */
+  autoBuild?: boolean | null | undefined;
+  /** Whether deleting the git branch also deletes this Preview. */
+  autoDelete?: boolean | null | undefined;
+  /** Git branch name. */
+  branch?: string | null | undefined;
+  /** System-generated tag of the Worker. This is not the Worker name. */
+  previewId?: string | null | undefined;
+}
+export type ListPreviewsResultList = Array<ListPreviewsResultItem>;
+export type ListPreviewsResponse = ListPreviewsResultList;
 export interface ListTokensRequest {
   /** Account identifier. */
   accountId: string;
@@ -1056,17 +1869,260 @@ export type ListTriggersEnvironmentVariablesResultMap = {
   [key: string]: ListTriggersEnvironmentVariablesResultValue | undefined;
 };
 export type ListTriggersEnvironmentVariablesResponse = ListTriggersEnvironmentVariablesResultMap;
-export type TriggersCreateBuildRequestSeedRepoProvider = "github" | "gitlab";
-export interface TriggersCreateBuildRequestSeedRepoFilesItem {
-  content: string;
-  filename: string;
-  /** Whether content is Base64-encoded. */
-  isBase64?: boolean | undefined;
-  /** Existing text in the target file to replace with content. */
-  replace?: string | undefined;
+export interface MigrateWorkerToPreviewsRequest {
+  /** Account identifier. */
+  accountId: string;
+  /** Script tag of the Worker. */
+  scriptTag: string;
+  /** Deploy command for the migrated Preview settings. Omit it to have the existing 'wrangler versions upload' command rewritten to 'wrangler preview' automatically, which fails with 400 when the existing command cannot be rewritten. */
+  deployCommand?: string | undefined;
 }
+export type MigrateWorkerToPreviewsResponseGitRepositoryProviderType =
+  | "github"
+  | "gitlab"
+  | "gitlab_internal"
+  | "origin";
+export interface MigrateWorkerToPreviewsResponseGitRepository {
+  /** Git branch to watch for builds */
+  branch?: string | null | undefined;
+  /** Internal grant ID for GitLab internal integrations */
+  grantId?: string | null | undefined;
+  /** Provider-specific identifier of the account or namespace that owns the repository. */
+  providerAccountId?: string | null | undefined;
+  /** Human-readable name of the account or namespace that owns the repository. */
+  providerAccountName?: string | null | undefined;
+  /** Source control provider. */
+  providerType?: MigrateWorkerToPreviewsResponseGitRepositoryProviderType | null | undefined;
+  /** Provider-specific repository identifier. */
+  repoId?: string | null | undefined;
+  /** Human-readable repository name. */
+  repoName?: string | null | undefined;
+}
+export type MigrateWorkerToPreviewsResponsePreviewsBaseConfigEnvironmentVariablesValue =
+  CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue;
+export type MigrateWorkerToPreviewsResponsePreviewsBaseConfigEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue | undefined;
+};
+export type MigrateWorkerToPreviewsResponsePreviewsBaseConfigPathExcludesList = Array<string>;
+export type MigrateWorkerToPreviewsResponsePreviewsBaseConfigPathIncludesList = Array<string>;
+export interface MigrateWorkerToPreviewsResponsePreviewsBaseConfig {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  environmentVariables?:
+    | MigrateWorkerToPreviewsResponsePreviewsBaseConfigEnvironmentVariablesMap
+    | null
+    | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?:
+    | MigrateWorkerToPreviewsResponsePreviewsBaseConfigPathExcludesList
+    | null
+    | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?:
+    | MigrateWorkerToPreviewsResponsePreviewsBaseConfigPathIncludesList
+    | null
+    | undefined;
+  /** Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command. */
+  proposedDeployCommand?: string | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+}
+export type MigrateWorkerToPreviewsResponseProductionSettingsEnvironmentVariablesValue =
+  CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue;
+export type MigrateWorkerToPreviewsResponseProductionSettingsEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue | undefined;
+};
+export type MigrateWorkerToPreviewsResponseProductionSettingsPathExcludesList = Array<string>;
+export type MigrateWorkerToPreviewsResponseProductionSettingsPathIncludesList = Array<string>;
+export interface MigrateWorkerToPreviewsResponseProductionSettings {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  environmentVariables?:
+    | MigrateWorkerToPreviewsResponseProductionSettingsEnvironmentVariablesMap
+    | null
+    | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?:
+    | MigrateWorkerToPreviewsResponseProductionSettingsPathExcludesList
+    | null
+    | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?:
+    | MigrateWorkerToPreviewsResponseProductionSettingsPathIncludesList
+    | null
+    | undefined;
+  /** Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command. */
+  proposedDeployCommand?: string | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface MigrateWorkerToPreviewsResponse {
+  /** Git repository details linked to a Worker script build configuration */
+  gitRepository?: MigrateWorkerToPreviewsResponseGitRepository | null | undefined;
+  /** Build and deploy settings for a Worker script environment */
+  previewsBaseConfig?: MigrateWorkerToPreviewsResponsePreviewsBaseConfig | null | undefined;
+  /** Whether Previews are enabled for this Worker */
+  previewsEnabled?: boolean | null | undefined;
+  /** Build and deploy settings for a Worker script environment */
+  productionSettings?: MigrateWorkerToPreviewsResponseProductionSettings | null | undefined;
+  /** System-generated tag of the Worker. This is not the Worker name. */
+  scriptTag?: string | null | undefined;
+}
+export interface PurgeWorkerBuildCacheRequest {
+  /** Account identifier. */
+  accountId: string;
+  /** Script tag of the Worker. */
+  scriptTag: string;
+}
+export type PurgeWorkerBuildCacheResponse = unknown;
+export interface RetryBuildRequest {
+  /** Account identifier. */
+  accountId: string;
+  /** Script tag of the Worker. */
+  scriptTag: string;
+  /** UUID of the build, as returned by builds list. */
+  buildUuid: string;
+}
+export type RetryBuildResponseBuildOutcome =
+  | "success"
+  | "fail"
+  | "skipped"
+  | "cancelled"
+  | "terminated";
+export type RetryBuildResponseBuildTriggerMetadataBuildTriggerSource =
+  | "push"
+  | "pull_request"
+  | "manual"
+  | "api";
+export type RetryBuildResponseBuildTriggerMetadataEnvironmentVariablesMap = {
+  [key: string]: string | undefined;
+};
+export type RetryBuildResponseBuildTriggerMetadataProviderType =
+  | "github"
+  | "gitlab"
+  | "gitlab_internal"
+  | "origin";
+export interface RetryBuildResponseBuildTriggerMetadata {
+  author?: string | null | undefined;
+  /** Git branch name. */
+  branch?: string | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  buildTokenName?: string | null | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | null | undefined;
+  buildTriggerSource?: RetryBuildResponseBuildTriggerMetadataBuildTriggerSource | null | undefined;
+  /** Git commit hash */
+  commitHash?: string | null | undefined;
+  commitMessage?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  environmentVariables?:
+    | RetryBuildResponseBuildTriggerMetadataEnvironmentVariablesMap
+    | null
+    | undefined;
+  /** Human-readable name of the account or namespace that owns the repository. */
+  providerAccountName?: string | null | undefined;
+  /** Source control provider. */
+  providerType?: RetryBuildResponseBuildTriggerMetadataProviderType | null | undefined;
+  /** Human-readable repository name. */
+  repoName?: string | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+}
+export type RetryBuildResponseDeployHook = CreateBuildResponseDeployHook;
+export type RetryBuildResponsePullRequest = CreateBuildResponsePullRequest;
+export type RetryBuildResponseStatus = "queued" | "initializing" | "running" | "stopped";
+export type RetryBuildResponseTriggerBranchExcludesList = Array<string>;
+export type RetryBuildResponseTriggerBranchIncludesList = Array<string>;
+export type RetryBuildResponseTriggerPathExcludesList = Array<string>;
+export type RetryBuildResponseTriggerPathIncludesList = Array<string>;
+export type RetryBuildResponseTriggerRepoConnectionProviderType =
+  | "github"
+  | "gitlab"
+  | "gitlab_internal"
+  | "origin";
+export interface RetryBuildResponseTriggerRepoConnection {
+  createdOn?: string | null | undefined;
+  deletedOn?: string | null | undefined;
+  modifiedOn?: string | null | undefined;
+  /** Provider-specific identifier of the account or namespace that owns the repository. */
+  providerAccountId?: string | null | undefined;
+  /** Human-readable name of the account or namespace that owns the repository. */
+  providerAccountName?: string | null | undefined;
+  /** Source control provider. */
+  providerType?: RetryBuildResponseTriggerRepoConnectionProviderType | null | undefined;
+  /** Repository connection UUID. */
+  repoConnectionUuid?: string | null | undefined;
+  /** Provider-specific repository identifier. */
+  repoId?: string | null | undefined;
+  /** Human-readable repository name. */
+  repoName?: string | null | undefined;
+}
+export interface RetryBuildResponseTrigger {
+  /** Branch patterns that must not start builds. */
+  branchExcludes?: RetryBuildResponseTriggerBranchExcludesList | null | undefined;
+  /** Branch patterns that can start builds. */
+  branchIncludes?: RetryBuildResponseTriggerBranchIncludesList | null | undefined;
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  createdOn?: string | null | undefined;
+  deletedOn?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  /** System-generated tag of the Worker. This is not the Worker name. */
+  externalScriptId?: string | null | undefined;
+  modifiedOn?: string | null | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: RetryBuildResponseTriggerPathExcludesList | null | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: RetryBuildResponseTriggerPathIncludesList | null | undefined;
+  repoConnection?: RetryBuildResponseTriggerRepoConnection | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+  /** Human-readable name of the build trigger. */
+  triggerName?: string | null | undefined;
+  /** Trigger UUID. */
+  triggerUuid?: string | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface RetryBuildResponse {
+  buildOutcome?: RetryBuildResponseBuildOutcome | null | undefined;
+  buildTriggerMetadata?: RetryBuildResponseBuildTriggerMetadata | null | undefined;
+  /** Build UUID. */
+  buildUuid?: string | null | undefined;
+  createdOn?: string | null | undefined;
+  deployHook?: CreateBuildResponseDeployHook | null | undefined;
+  initializingOn?: string | null | undefined;
+  modifiedOn?: string | null | undefined;
+  /** URL serving the Worker version this build deployed. Only returned by Get build by UUID, and only once the build has produced a preview artifact. */
+  previewUrl?: string | null | undefined;
+  pullRequest?: CreateBuildResponsePullRequest | null | undefined;
+  runningOn?: string | null | undefined;
+  status?: RetryBuildResponseStatus | null | undefined;
+  stoppedOn?: string | null | undefined;
+  /** Trigger information without build_token_uuid */
+  trigger?: RetryBuildResponseTrigger | null | undefined;
+}
+export type TriggersCreateBuildRequestSeedRepoProvider = "github" | "gitlab";
+export type TriggersCreateBuildRequestSeedRepoFilesItem = CreateBuildRequestSeedRepoFilesItem;
 export type TriggersCreateBuildRequestSeedRepoFilesList =
-  Array<TriggersCreateBuildRequestSeedRepoFilesItem>;
+  Array<CreateBuildRequestSeedRepoFilesItem>;
 export interface TriggersCreateBuildRequestSeedRepo {
   /** Repository owner or namespace. */
   owner: string;
@@ -1143,8 +2199,8 @@ export interface TriggersCreateBuildResponseBuildTriggerMetadata {
   /** Repository directory in which build and deploy commands run. */
   rootDirectory?: string | null | undefined;
 }
-export type TriggersCreateBuildResponseDeployHook = GetBuildResponseDeployHook;
-export type TriggersCreateBuildResponsePullRequest = GetBuildResponsePullRequest;
+export type TriggersCreateBuildResponseDeployHook = CreateBuildResponseDeployHook;
+export type TriggersCreateBuildResponsePullRequest = CreateBuildResponsePullRequest;
 export type TriggersCreateBuildResponseStatus = "queued" | "initializing" | "running" | "stopped";
 export type TriggersCreateBuildResponseTriggerBranchExcludesList = Array<string>;
 export type TriggersCreateBuildResponseTriggerBranchIncludesList = Array<string>;
@@ -1207,12 +2263,12 @@ export interface TriggersCreateBuildResponse {
   /** Build UUID. */
   buildUuid?: string | null | undefined;
   createdOn?: string | null | undefined;
-  deployHook?: GetBuildResponseDeployHook | null | undefined;
+  deployHook?: CreateBuildResponseDeployHook | null | undefined;
   initializingOn?: string | null | undefined;
   modifiedOn?: string | null | undefined;
   /** URL serving the Worker version this build deployed. Only returned by Get build by UUID, and only once the build has produced a preview artifact. */
   previewUrl?: string | null | undefined;
-  pullRequest?: GetBuildResponsePullRequest | null | undefined;
+  pullRequest?: CreateBuildResponsePullRequest | null | undefined;
   runningOn?: string | null | undefined;
   status?: TriggersCreateBuildResponseStatus | null | undefined;
   stoppedOn?: string | null | undefined;
@@ -1226,6 +2282,86 @@ export interface TriggersPurgeCacheRequest {
   triggerUuid: string;
 }
 export type TriggersPurgeCacheResponse = unknown;
+export type UpdatePreviewRequestSettingsEnvironmentVariablesValue =
+  CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue;
+export type UpdatePreviewRequestSettingsEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue | null | undefined;
+};
+export type UpdatePreviewRequestSettingsPathExcludesList = Array<string>;
+export type UpdatePreviewRequestSettingsPathIncludesList = Array<string>;
+export interface UpdatePreviewRequestSettings {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | undefined;
+  /** Environment variable updates. Set the variable entry to null to delete it. */
+  environmentVariables?: UpdatePreviewRequestSettingsEnvironmentVariablesMap | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: UpdatePreviewRequestSettingsPathExcludesList | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: UpdatePreviewRequestSettingsPathIncludesList | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | undefined;
+}
+export interface UpdatePreviewRequest {
+  /** Account identifier. */
+  accountId: string;
+  /** Script tag of the Worker. */
+  scriptTag: string;
+  /** ID of the Preview. */
+  previewId: string;
+  /** Whether pushes to the git branch build this Preview. Deploy hooks, manual builds, and retries run regardless of this setting. */
+  autoBuild?: boolean | undefined;
+  /** Whether deleting the git branch also deletes this Preview. */
+  autoDelete?: boolean | undefined;
+  /** Git branch this Preview tracks */
+  branch?: string | undefined;
+  /** Partial build settings for updating a Worker build configuration */
+  settings?: UpdatePreviewRequestSettings | undefined;
+}
+export type UpdatePreviewResponseSettingsEnvironmentVariablesValue =
+  CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue;
+export type UpdatePreviewResponseSettingsEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue | undefined;
+};
+export type UpdatePreviewResponseSettingsPathExcludesList = Array<string>;
+export type UpdatePreviewResponseSettingsPathIncludesList = Array<string>;
+export interface UpdatePreviewResponseSettings {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  environmentVariables?: UpdatePreviewResponseSettingsEnvironmentVariablesMap | null | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: UpdatePreviewResponseSettingsPathExcludesList | null | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: UpdatePreviewResponseSettingsPathIncludesList | null | undefined;
+  /** Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command. */
+  proposedDeployCommand?: string | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface UpdatePreviewResponse {
+  /** Whether pushes to the git branch build this Preview. Deploy hooks, manual builds, and retries run regardless of this setting. */
+  autoBuild?: boolean | null | undefined;
+  /** Whether deleting the git branch also deletes this Preview. */
+  autoDelete?: boolean | null | undefined;
+  /** Git branch name. */
+  branch?: string | null | undefined;
+  /** System-generated tag of the Worker. This is not the Worker name. */
+  previewId?: string | null | undefined;
+  /** Build and deploy settings for a Worker script environment */
+  settings?: UpdatePreviewResponseSettings | null | undefined;
+}
 export type UpdateTriggerRequestBranchExcludesList = Array<string>;
 export type UpdateTriggerRequestBranchIncludesList = Array<string>;
 export type UpdateTriggerRequestPathExcludesList = Array<string>;
@@ -1314,6 +2450,168 @@ export interface UpdateTriggerResponse {
   /** Trigger UUID. */
   triggerUuid?: string | null | undefined;
 }
+export interface UpdateWorkerRequestGitRepository {
+  /** New git branch to watch for builds */
+  branch?: string | undefined;
+}
+export type UpdateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue =
+  CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue;
+export type UpdateWorkerRequestPreviewsBaseConfigEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue | null | undefined;
+};
+export type UpdateWorkerRequestPreviewsBaseConfigPathExcludesList = Array<string>;
+export type UpdateWorkerRequestPreviewsBaseConfigPathIncludesList = Array<string>;
+export interface UpdateWorkerRequestPreviewsBaseConfig {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | undefined;
+  /** Environment variable updates. Set the variable entry to null to delete it. */
+  environmentVariables?: UpdateWorkerRequestPreviewsBaseConfigEnvironmentVariablesMap | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: UpdateWorkerRequestPreviewsBaseConfigPathExcludesList | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: UpdateWorkerRequestPreviewsBaseConfigPathIncludesList | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | undefined;
+}
+export type UpdateWorkerRequestProductionSettingsEnvironmentVariablesValue =
+  CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue;
+export type UpdateWorkerRequestProductionSettingsEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue | null | undefined;
+};
+export type UpdateWorkerRequestProductionSettingsPathExcludesList = Array<string>;
+export type UpdateWorkerRequestProductionSettingsPathIncludesList = Array<string>;
+export interface UpdateWorkerRequestProductionSettings {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | undefined;
+  /** Environment variable updates. Set the variable entry to null to delete it. */
+  environmentVariables?: UpdateWorkerRequestProductionSettingsEnvironmentVariablesMap | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: UpdateWorkerRequestProductionSettingsPathExcludesList | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: UpdateWorkerRequestProductionSettingsPathIncludesList | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | undefined;
+}
+export interface UpdateWorkerRequest {
+  /** Account identifier. */
+  accountId: string;
+  /** Script tag of the Worker. */
+  scriptTag: string;
+  /** Apply a previews_base_config patch to every existing Preview of the Worker as well as to the base config. */
+  patchExistingPreviews?: boolean | undefined;
+  /** Git repository settings to update */
+  gitRepository?: UpdateWorkerRequestGitRepository | undefined;
+  /** Partial build settings for updating a Worker build configuration */
+  previewsBaseConfig?: UpdateWorkerRequestPreviewsBaseConfig | undefined;
+  /** Enable or disable Previews for this Worker. Enabling requires previews_base_config to already exist or to be sent in the same request. */
+  previewsEnabled?: boolean | undefined;
+  /** Partial build settings for updating a Worker build configuration */
+  productionSettings?: UpdateWorkerRequestProductionSettings | undefined;
+}
+export type UpdateWorkerResponseGitRepositoryProviderType =
+  | "github"
+  | "gitlab"
+  | "gitlab_internal"
+  | "origin";
+export interface UpdateWorkerResponseGitRepository {
+  /** Git branch to watch for builds */
+  branch?: string | null | undefined;
+  /** Internal grant ID for GitLab internal integrations */
+  grantId?: string | null | undefined;
+  /** Provider-specific identifier of the account or namespace that owns the repository. */
+  providerAccountId?: string | null | undefined;
+  /** Human-readable name of the account or namespace that owns the repository. */
+  providerAccountName?: string | null | undefined;
+  /** Source control provider. */
+  providerType?: UpdateWorkerResponseGitRepositoryProviderType | null | undefined;
+  /** Provider-specific repository identifier. */
+  repoId?: string | null | undefined;
+  /** Human-readable repository name. */
+  repoName?: string | null | undefined;
+}
+export type UpdateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue =
+  CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue;
+export type UpdateWorkerResponsePreviewsBaseConfigEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue | undefined;
+};
+export type UpdateWorkerResponsePreviewsBaseConfigPathExcludesList = Array<string>;
+export type UpdateWorkerResponsePreviewsBaseConfigPathIncludesList = Array<string>;
+export interface UpdateWorkerResponsePreviewsBaseConfig {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  environmentVariables?:
+    | UpdateWorkerResponsePreviewsBaseConfigEnvironmentVariablesMap
+    | null
+    | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: UpdateWorkerResponsePreviewsBaseConfigPathExcludesList | null | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: UpdateWorkerResponsePreviewsBaseConfigPathIncludesList | null | undefined;
+  /** Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command. */
+  proposedDeployCommand?: string | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+}
+export type UpdateWorkerResponseProductionSettingsEnvironmentVariablesValue =
+  CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue;
+export type UpdateWorkerResponseProductionSettingsEnvironmentVariablesMap = {
+  [key: string]: CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue | undefined;
+};
+export type UpdateWorkerResponseProductionSettingsPathExcludesList = Array<string>;
+export type UpdateWorkerResponseProductionSettingsPathIncludesList = Array<string>;
+export interface UpdateWorkerResponseProductionSettings {
+  /** Whether builds reuse cached dependencies and build artifacts. */
+  buildCachingEnabled?: boolean | null | undefined;
+  /** Command to build the Worker. */
+  buildCommand?: string | null | undefined;
+  /** UUID of the build token used when deploying the Worker. */
+  buildTokenUuid?: string | null | undefined;
+  /** Command to deploy the Worker. */
+  deployCommand?: string | null | undefined;
+  environmentVariables?:
+    | UpdateWorkerResponseProductionSettingsEnvironmentVariablesMap
+    | null
+    | undefined;
+  /** Path patterns that must not start builds. */
+  pathExcludes?: UpdateWorkerResponseProductionSettingsPathExcludesList | null | undefined;
+  /** Path patterns that can start builds. */
+  pathIncludes?: UpdateWorkerResponseProductionSettingsPathIncludesList | null | undefined;
+  /** Deploy command proposed for migrating this Worker to Previews. Only returned on previews_base_config, and only while the Worker still has a legacy non-production trigger to migrate. Null when the existing deploy command cannot be rewritten automatically, in which case migrate_to_previews needs an explicit deploy_command. */
+  proposedDeployCommand?: string | null | undefined;
+  /** Repository directory in which build and deploy commands run. */
+  rootDirectory?: string | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface UpdateWorkerResponse {
+  /** Git repository details linked to a Worker script build configuration */
+  gitRepository?: UpdateWorkerResponseGitRepository | null | undefined;
+  /** Build and deploy settings for a Worker script environment */
+  previewsBaseConfig?: UpdateWorkerResponsePreviewsBaseConfig | null | undefined;
+  /** Whether Previews are enabled for this Worker */
+  previewsEnabled?: boolean | null | undefined;
+  /** Build and deploy settings for a Worker script environment */
+  productionSettings?: UpdateWorkerResponseProductionSettings | null | undefined;
+  /** System-generated tag of the Worker. This is not the Worker name. */
+  scriptTag?: string | null | undefined;
+}
 export type UpsertReposConnectionRequestProviderType =
   | "github"
   | "gitlab"
@@ -1356,14 +2654,10 @@ export interface UpsertReposConnectionResponse {
   /** Human-readable repository name. */
   repoName?: string | null | undefined;
 }
-export interface UpsertTriggersEnvironmentVariableRequestBodyValue {
-  /** Whether to hide the value after it is saved. Secret values remain available to builds but appear as `null` when you list variables; non-secret values remain visible. */
-  isSecret: boolean;
-  /** Value made available to the build. Maximum length is 5000 characters. */
-  value: string;
-}
+export type UpsertTriggersEnvironmentVariableRequestBodyValue =
+  CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue;
 export type UpsertTriggersEnvironmentVariableRequestBodyMap = {
-  [key: string]: UpsertTriggersEnvironmentVariableRequestBodyValue | undefined;
+  [key: string]: CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue | undefined;
 };
 export interface UpsertTriggersEnvironmentVariableRequest {
   /** Account identifier. */
@@ -1397,6 +2691,42 @@ export const cancelBuild: API.OperationMethod<
   span: "CancelBuild",
 }));
 
+export type CreateBuildError = CloudflareOpError;
+/** Start a production build for a branch or commit. */
+export const createBuild: API.OperationMethod<
+  CreateBuildRequest,
+  CreateBuildResponse,
+  CreateBuildError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(96, __c12, 0) as any as S.Schema<CreateBuildRequest>,
+  output: __S(124, __c15, 4) as any as S.Schema<CreateBuildResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreateBuild",
+}));
+
+export type CreatePreviewBuildError = CloudflareOpError;
+/** Trigger a build for a single Preview. */
+export const createPreviewBuild: API.OperationMethod<
+  CreatePreviewBuildRequest,
+  CreatePreviewBuildResponse,
+  CreatePreviewBuildError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(256, __c32, 0) as any as S.Schema<CreatePreviewBuildRequest>,
+  output: __S(124, __c15, 4) as any as S.Schema<CreatePreviewBuildResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreatePreviewBuild",
+}));
+
 export type CreateTokenError = CloudflareOpError;
 /** Create a new build authentication token */
 export const createToken: API.OperationMethod<
@@ -1405,8 +2735,8 @@ export const createToken: API.OperationMethod<
   CreateTokenError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c14, 0) as any as S.Schema<CreateTokenRequest>,
-  output: __S(120, __c15, 0) as any as S.Schema<CreateTokenResponse>,
+  input: __S(360, __c45, 0) as any as S.Schema<CreateTokenRequest>,
+  output: __S(368, __c46, 0) as any as S.Schema<CreateTokenResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1423,14 +2753,32 @@ export const createTrigger: API.OperationMethod<
   CreateTriggerError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c26, 0) as any as S.Schema<CreateTriggerRequest>,
-  output: __S(232, __c29, 0) as any as S.Schema<CreateTriggerResponse>,
+  input: __S(392, __c49, 0) as any as S.Schema<CreateTriggerRequest>,
+  output: __S(400, __c50, 0) as any as S.Schema<CreateTriggerResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateTrigger",
+}));
+
+export type CreateWorkerError = CloudflareOpError;
+/** Connect a Worker tag to a repository and production build settings. */
+export const createWorker: API.OperationMethod<
+  CreateWorkerRequest,
+  CreateWorkerResponse,
+  CreateWorkerError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(410, __c51, 2) as any as S.Schema<CreateWorkerRequest>,
+  output: __S(425, __c53, 1) as any as S.Schema<CreateWorkerResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreateWorker",
 }));
 
 export type DeleteReposConnectionError = CloudflareOpError;
@@ -1441,8 +2789,8 @@ export const deleteReposConnection: API.OperationMethod<
   DeleteReposConnectionError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c30, 0) as any as S.Schema<DeleteReposConnectionRequest>,
-  output: __S(248, __c31, 0) as any as S.Schema<DeleteReposConnectionResponse>,
+  input: __S(448, __c56, 0) as any as S.Schema<DeleteReposConnectionRequest>,
+  output: __S(456, __c57, 0) as any as S.Schema<DeleteReposConnectionResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1459,8 +2807,8 @@ export const deleteToken: API.OperationMethod<
   DeleteTokenError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c32, 0) as any as S.Schema<DeleteTokenRequest>,
-  output: __S(248, __c31, 0) as any as S.Schema<DeleteTokenResponse>,
+  input: __S(464, __c58, 0) as any as S.Schema<DeleteTokenRequest>,
+  output: __S(456, __c57, 0) as any as S.Schema<DeleteTokenResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1477,8 +2825,8 @@ export const deleteTrigger: API.OperationMethod<
   DeleteTriggerError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(264, __c33, 0) as any as S.Schema<DeleteTriggerRequest>,
-  output: __S(248, __c31, 0) as any as S.Schema<DeleteTriggerResponse>,
+  input: __S(472, __c59, 0) as any as S.Schema<DeleteTriggerRequest>,
+  output: __S(456, __c57, 0) as any as S.Schema<DeleteTriggerResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1495,14 +2843,32 @@ export const deleteTriggersEnvironmentVariable: API.OperationMethod<
   DeleteTriggersEnvironmentVariableError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(272, __c34, 0) as any as S.Schema<DeleteTriggersEnvironmentVariableRequest>,
-  output: __S(248, __c31, 0) as any as S.Schema<DeleteTriggersEnvironmentVariableResponse>,
+  input: __S(8, __c1, 0) as any as S.Schema<DeleteTriggersEnvironmentVariableRequest>,
+  output: __S(456, __c57, 0) as any as S.Schema<DeleteTriggersEnvironmentVariableResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "DeleteTriggersEnvironmentVariable",
+}));
+
+export type DeleteWorkerError = CloudflareOpError;
+/** Delete build settings and triggers for a Worker tag and cancel unfinished builds. The Worker is not deleted. */
+export const deleteWorker: API.OperationMethod<
+  DeleteWorkerRequest,
+  DeleteWorkerResponse,
+  DeleteWorkerError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(16, __c2, 0) as any as S.Schema<DeleteWorkerRequest>,
+  output: __S(456, __c57, 0) as any as S.Schema<DeleteWorkerResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DeleteWorker",
 }));
 
 export type DeployHooksCreateError = CloudflareOpError;
@@ -1513,8 +2879,8 @@ export const deployHooksCreate: API.OperationMethod<
   DeployHooksCreateError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(280, __c35, 0) as any as S.Schema<DeployHooksCreateRequest>,
-  output: __S(288, __c36, 0) as any as S.Schema<DeployHooksCreateResponse>,
+  input: __S(24, __c3, 0) as any as S.Schema<DeployHooksCreateRequest>,
+  output: __S(32, __c4, 0) as any as S.Schema<DeployHooksCreateResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1531,8 +2897,8 @@ export const deployHooksDelete: API.OperationMethod<
   DeployHooksDeleteError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(296, __c37, 0) as any as S.Schema<DeployHooksDeleteRequest>,
-  output: __S(288, __c36, 0) as any as S.Schema<DeployHooksDeleteResponse>,
+  input: __S(40, __c5, 0) as any as S.Schema<DeployHooksDeleteRequest>,
+  output: __S(32, __c4, 0) as any as S.Schema<DeployHooksDeleteResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1549,8 +2915,8 @@ export const deployHooksGet: API.OperationMethod<
   DeployHooksGetError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(8, __c1, 0) as any as S.Schema<DeployHooksGetRequest>,
-  output: __S(288, __c36, 0) as any as S.Schema<DeployHooksGetResponse>,
+  input: __S(48, __c6, 0) as any as S.Schema<DeployHooksGetRequest>,
+  output: __S(32, __c4, 0) as any as S.Schema<DeployHooksGetResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1567,8 +2933,8 @@ export const deployHooksList: API.OperationMethod<
   DeployHooksListError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c2, 0) as any as S.Schema<DeployHooksListRequest>,
-  output: __S(20, __c2, 4) as any as S.Schema<DeployHooksListResponse>,
+  input: __S(56, __c7, 0) as any as S.Schema<DeployHooksListRequest>,
+  output: __S(60, __c7, 4) as any as S.Schema<DeployHooksListResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1585,8 +2951,8 @@ export const deployHooksTrigger: API.OperationMethod<
   DeployHooksTriggerError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24, __c3, 0) as any as S.Schema<DeployHooksTriggerRequest>,
-  output: __S(25, __c3, 1) as any as S.Schema<DeployHooksTriggerResponse>,
+  input: __S(64, __c8, 0) as any as S.Schema<DeployHooksTriggerRequest>,
+  output: __S(65, __c8, 1) as any as S.Schema<DeployHooksTriggerResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1603,8 +2969,8 @@ export const deployHooksUpdate: API.OperationMethod<
   DeployHooksUpdateError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c4, 0) as any as S.Schema<DeployHooksUpdateRequest>,
-  output: __S(288, __c36, 0) as any as S.Schema<DeployHooksUpdateResponse>,
+  input: __S(72, __c9, 0) as any as S.Schema<DeployHooksUpdateRequest>,
+  output: __S(32, __c4, 0) as any as S.Schema<DeployHooksUpdateResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1621,8 +2987,8 @@ export const getAccountLimits: API.OperationMethod<
   GetAccountLimitsError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(40, __c5, 0) as any as S.Schema<GetAccountLimitsRequest>,
-  output: __S(41, __c5, 1) as any as S.Schema<GetAccountLimitsResponse>,
+  input: __S(80, __c10, 0) as any as S.Schema<GetAccountLimitsRequest>,
+  output: __S(81, __c10, 1) as any as S.Schema<GetAccountLimitsResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1639,8 +3005,8 @@ export const getBuild: API.OperationMethod<
   GetBuildError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(48, __c6, 0) as any as S.Schema<GetBuildRequest>,
-  output: __S(68, __c8, 4) as any as S.Schema<GetBuildResponse>,
+  input: __S(88, __c11, 0) as any as S.Schema<GetBuildRequest>,
+  output: __S(124, __c15, 4) as any as S.Schema<GetBuildResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1657,8 +3023,8 @@ export const getBuildsByVersion: API.OperationMethod<
   GetBuildsByVersionError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(72, __c9, 0) as any as S.Schema<GetBuildsByVersionRequest>,
-  output: __S(81, __c10, 1) as any as S.Schema<GetBuildsByVersionResponse>,
+  input: __S(152, __c19, 0) as any as S.Schema<GetBuildsByVersionRequest>,
+  output: __S(161, __c20, 1) as any as S.Schema<GetBuildsByVersionResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1675,8 +3041,8 @@ export const getBuildsLog: API.OperationMethod<
   GetBuildsLogError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(88, __c11, 0) as any as S.Schema<GetBuildsLogRequest>,
-  output: __S(91, __c11, 3) as any as S.Schema<GetBuildsLogResponse>,
+  input: __S(168, __c21, 0) as any as S.Schema<GetBuildsLogRequest>,
+  output: __S(171, __c21, 3) as any as S.Schema<GetBuildsLogResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1693,14 +3059,32 @@ export const getLatestBuilds: API.OperationMethod<
   GetLatestBuildsError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c12, 0) as any as S.Schema<GetLatestBuildsRequest>,
-  output: __S(81, __c10, 1) as any as S.Schema<GetLatestBuildsResponse>,
+  input: __S(176, __c22, 0) as any as S.Schema<GetLatestBuildsRequest>,
+  output: __S(161, __c20, 1) as any as S.Schema<GetLatestBuildsResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetLatestBuilds",
+}));
+
+export type GetPreviewError = CloudflareOpError;
+/** Retrieve a single Preview of a Worker, including the build settings it currently uses. */
+export const getPreview: API.OperationMethod<
+  GetPreviewRequest,
+  GetPreviewResponse,
+  GetPreviewError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(184, __c23, 0) as any as S.Schema<GetPreviewRequest>,
+  output: __S(192, __c24, 0) as any as S.Schema<GetPreviewResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetPreview",
 }));
 
 export type GetReposConfigAutofillError = RepositoryConfigNotFound | CloudflareOpError;
@@ -1711,14 +3095,32 @@ export const getReposConfigAutofill: API.OperationMethod<
   GetReposConfigAutofillError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(104, __c13, 0) as any as S.Schema<GetReposConfigAutofillRequest>,
-  output: __S(105, __c13, 1) as any as S.Schema<GetReposConfigAutofillResponse>,
+  input: __S(200, __c25, 0) as any as S.Schema<GetReposConfigAutofillRequest>,
+  output: __S(201, __c25, 1) as any as S.Schema<GetReposConfigAutofillResponse>,
   errors: [RepositoryConfigNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetReposConfigAutofill",
+}));
+
+export type GetWorkerError = CloudflareOpError;
+/** Retrieve the repository and production build settings associated with a Worker tag. */
+export const getWorker: API.OperationMethod<
+  GetWorkerRequest,
+  GetWorkerResponse,
+  GetWorkerError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(208, __c26, 0) as any as S.Schema<GetWorkerRequest>,
+  output: __S(425, __c53, 1) as any as S.Schema<GetWorkerResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetWorker",
 }));
 
 export type ListBuildsError = CloudflareOpError;
@@ -1729,14 +3131,50 @@ export const listBuilds: API.OperationMethod<
   ListBuildsError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c16, 0) as any as S.Schema<ListBuildsRequest>,
-  output: __S(130, __c16, 2) as any as S.Schema<ListBuildsResponse>,
+  input: __S(216, __c27, 0) as any as S.Schema<ListBuildsRequest>,
+  output: __S(225, __c28, 1) as any as S.Schema<ListBuildsResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListBuilds",
+}));
+
+export type ListPreviewBuildsError = CloudflareOpError;
+/** List the builds of a single Preview with pagination. */
+export const listPreviewBuilds: API.OperationMethod<
+  ListPreviewBuildsRequest,
+  ListPreviewBuildsResponse,
+  ListPreviewBuildsError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(232, __c29, 0) as any as S.Schema<ListPreviewBuildsRequest>,
+  output: __S(225, __c28, 1) as any as S.Schema<ListPreviewBuildsResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "ListPreviewBuilds",
+}));
+
+export type ListPreviewsError = CloudflareOpError;
+/** List the Previews of a Worker with pagination. */
+export const listPreviews: API.OperationMethod<
+  ListPreviewsRequest,
+  ListPreviewsResponse,
+  ListPreviewsError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(240, __c30, 0) as any as S.Schema<ListPreviewsRequest>,
+  output: __S(243, __c30, 3) as any as S.Schema<ListPreviewsResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "ListPreviews",
 }));
 
 export type ListTokensError = CloudflareOpError;
@@ -1747,8 +3185,8 @@ export const listTokens: API.OperationMethod<
   ListTokensError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(136, __c17, 0) as any as S.Schema<ListTokensRequest>,
-  output: __S(138, __c17, 2) as any as S.Schema<ListTokensResponse>,
+  input: __S(248, __c31, 0) as any as S.Schema<ListTokensRequest>,
+  output: __S(250, __c31, 2) as any as S.Schema<ListTokensResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1765,8 +3203,8 @@ export const listTriggers: API.OperationMethod<
   ListTriggersError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(144, __c18, 0) as any as S.Schema<ListTriggersRequest>,
-  output: __S(146, __c18, 2) as any as S.Schema<ListTriggersResponse>,
+  input: __S(264, __c33, 0) as any as S.Schema<ListTriggersRequest>,
+  output: __S(266, __c33, 2) as any as S.Schema<ListTriggersResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1783,14 +3221,68 @@ export const listTriggersEnvironmentVariables: API.OperationMethod<
   ListTriggersEnvironmentVariablesError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(152, __c19, 0) as any as S.Schema<ListTriggersEnvironmentVariablesRequest>,
-  output: __S(162, __c20, 2) as any as S.Schema<ListTriggersEnvironmentVariablesResponse>,
+  input: __S(272, __c34, 0) as any as S.Schema<ListTriggersEnvironmentVariablesRequest>,
+  output: __S(282, __c35, 2) as any as S.Schema<ListTriggersEnvironmentVariablesResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ListTriggersEnvironmentVariables",
+}));
+
+export type MigrateWorkerToPreviewsError = CloudflareOpError;
+/** Migrate a Worker's legacy non-production trigger to Previews. The legacy build settings become the Previews base config and the legacy trigger is removed. */
+export const migrateWorkerToPreviews: API.OperationMethod<
+  MigrateWorkerToPreviewsRequest,
+  MigrateWorkerToPreviewsResponse,
+  MigrateWorkerToPreviewsError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(288, __c36, 0) as any as S.Schema<MigrateWorkerToPreviewsRequest>,
+  output: __S(425, __c53, 1) as any as S.Schema<MigrateWorkerToPreviewsResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "MigrateWorkerToPreviews",
+}));
+
+export type PurgeWorkerBuildCacheError = CloudflareOpError;
+/** Delete cached dependencies and build artifacts for a Worker's production and Preview builds. */
+export const purgeWorkerBuildCache: API.OperationMethod<
+  PurgeWorkerBuildCacheRequest,
+  PurgeWorkerBuildCacheResponse,
+  PurgeWorkerBuildCacheError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(296, __c37, 0) as any as S.Schema<PurgeWorkerBuildCacheRequest>,
+  output: __S(456, __c57, 0) as any as S.Schema<PurgeWorkerBuildCacheResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "PurgeWorkerBuildCache",
+}));
+
+export type RetryBuildError = CloudflareOpError;
+/** Start a new build from the branch and commit of a stopped build. */
+export const retryBuild: API.OperationMethod<
+  RetryBuildRequest,
+  RetryBuildResponse,
+  RetryBuildError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(304, __c38, 0) as any as S.Schema<RetryBuildRequest>,
+  output: __S(124, __c15, 4) as any as S.Schema<RetryBuildResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "RetryBuild",
 }));
 
 export type TriggersCreateBuildError = CloudflareOpError;
@@ -1801,8 +3293,8 @@ export const triggersCreateBuild: API.OperationMethod<
   TriggersCreateBuildError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(171, __c21, 3) as any as S.Schema<TriggersCreateBuildRequest>,
-  output: __S(68, __c8, 4) as any as S.Schema<TriggersCreateBuildResponse>,
+  input: __S(313, __c39, 1) as any as S.Schema<TriggersCreateBuildRequest>,
+  output: __S(124, __c15, 4) as any as S.Schema<TriggersCreateBuildResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1819,14 +3311,32 @@ export const triggersPurgeCache: API.OperationMethod<
   TriggersPurgeCacheError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(176, __c22, 0) as any as S.Schema<TriggersPurgeCacheRequest>,
-  output: __S(248, __c31, 0) as any as S.Schema<TriggersPurgeCacheResponse>,
+  input: __S(320, __c40, 0) as any as S.Schema<TriggersPurgeCacheRequest>,
+  output: __S(456, __c57, 0) as any as S.Schema<TriggersPurgeCacheResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "TriggersPurgeCache",
+}));
+
+export type UpdatePreviewError = CloudflareOpError;
+/** Update a single Preview of a Worker. Supports partial updates to the tracked branch, the automation flags, and the build settings. */
+export const updatePreview: API.OperationMethod<
+  UpdatePreviewRequest,
+  UpdatePreviewResponse,
+  UpdatePreviewError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(328, __c41, 0) as any as S.Schema<UpdatePreviewRequest>,
+  output: __S(192, __c24, 0) as any as S.Schema<UpdatePreviewResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "UpdatePreview",
 }));
 
 export type UpdateTriggerError = CloudflareOpError;
@@ -1837,14 +3347,32 @@ export const updateTrigger: API.OperationMethod<
   UpdateTriggerError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(184, __c23, 0) as any as S.Schema<UpdateTriggerRequest>,
-  output: __S(232, __c29, 0) as any as S.Schema<UpdateTriggerResponse>,
+  input: __S(344, __c43, 0) as any as S.Schema<UpdateTriggerRequest>,
+  output: __S(400, __c50, 0) as any as S.Schema<UpdateTriggerResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "UpdateTrigger",
+}));
+
+export type UpdateWorkerError = CloudflareOpError;
+/** Update the build configuration for a Worker script. Supports partial updates to git repository settings, production build settings, and Preview settings. */
+export const updateWorker: API.OperationMethod<
+  UpdateWorkerRequest,
+  UpdateWorkerResponse,
+  UpdateWorkerError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(353, __c44, 1) as any as S.Schema<UpdateWorkerRequest>,
+  output: __S(425, __c53, 1) as any as S.Schema<UpdateWorkerResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "UpdateWorker",
 }));
 
 export type UpsertReposConnectionError = CloudflareOpError;
@@ -1855,8 +3383,8 @@ export const upsertReposConnection: API.OperationMethod<
   UpsertReposConnectionError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c24, 0) as any as S.Schema<UpsertReposConnectionRequest>,
-  output: __S(224, __c28, 0) as any as S.Schema<UpsertReposConnectionResponse>,
+  input: __S(376, __c47, 0) as any as S.Schema<UpsertReposConnectionRequest>,
+  output: __S(136, __c17, 0) as any as S.Schema<UpsertReposConnectionResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1873,8 +3401,8 @@ export const upsertTriggersEnvironmentVariable: API.OperationMethod<
   UpsertTriggersEnvironmentVariableError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(202, __c25, 2) as any as S.Schema<UpsertTriggersEnvironmentVariableRequest>,
-  output: __S(162, __c20, 2) as any as S.Schema<UpsertTriggersEnvironmentVariableResponse>,
+  input: __S(384, __c48, 0) as any as S.Schema<UpsertTriggersEnvironmentVariableRequest>,
+  output: __S(282, __c35, 2) as any as S.Schema<UpsertTriggersEnvironmentVariableResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -1915,6 +3443,93 @@ function __c1(j: number): any {
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
+          triggerUuid: S.String.pipe(T.Label("trigger_uuid")),
+          environmentVariableKey: S.String.pipe(T.Label("environment_variable_key")),
+        }).pipe(
+          T.Http({
+            method: "DELETE",
+            uri: "/accounts/{account_id}/builds/triggers/{trigger_uuid}/environment_variables/{environment_variable_key}",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "DeleteTriggersEnvironmentVariableRequest" });
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          scriptTag: S.String.pipe(T.Label("script_tag")),
+        }).pipe(
+          T.Http({
+            method: "DELETE",
+            uri: "/accounts/{account_id}/builds/workers/{script_tag}",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "DeleteWorkerRequest" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          scriptName: S.String.pipe(T.Label("script_name")),
+          branch: S.String,
+          deployHookName: S.String.pipe(T.Body("deploy_hook_name")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/accounts/{account_id}/builds/workers/{script_name}/deploy_hooks",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "DeployHooksCreateRequest" });
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          branch: S.optional(S.NullOr(S.String)),
+          createdOn: S.optional(S.NullOr(S.String).pipe(T.Body("created_on"))),
+          deployHookName: S.optional(S.NullOr(S.String).pipe(T.Body("deploy_hook_name"))),
+          deployHookUuid: S.optional(S.NullOr(S.String).pipe(T.Body("deploy_hook_uuid"))),
+          externalScriptId: S.optional(S.NullOr(S.String).pipe(T.Body("external_script_id"))),
+          modifiedOn: S.optional(S.NullOr(S.String).pipe(T.Body("modified_on"))),
+        }),
+      ).annotate({ identifier: "DeployHooksCreateResponse" });
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          scriptName: S.String.pipe(T.Label("script_name")),
+          deployHookUuid: S.String.pipe(T.Label("deploy_hook_uuid")),
+        }).pipe(
+          T.Http({
+            method: "DELETE",
+            uri: "/accounts/{account_id}/builds/workers/{script_name}/deploy_hooks/{deploy_hook_uuid}",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "DeployHooksDeleteRequest" });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
           scriptName: S.String.pipe(T.Label("script_name")),
           deployHookUuid: S.String.pipe(T.Label("deploy_hook_uuid")),
         }).pipe(
@@ -1927,7 +3542,7 @@ function __c1(j: number): any {
       ).annotate({ identifier: "DeployHooksGetRequest" });
   }
 }
-function __c2(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1956,19 +3571,19 @@ function __c2(j: number): any {
           deployHookName: S.optional(S.NullOr(S.String).pipe(T.Body("deploy_hook_name"))),
           deployHookUuid: S.optional(S.NullOr(S.String).pipe(T.Body("deploy_hook_uuid"))),
           externalScriptId: S.optional(S.NullOr(S.String).pipe(T.Body("external_script_id"))),
-          latestBuild: S.optional(S.NullOr(__S(17, __c2, 1)).pipe(T.Body("latest_build"))),
+          latestBuild: S.optional(S.NullOr(__S(57, __c7, 1)).pipe(T.Body("latest_build"))),
           modifiedOn: S.optional(S.NullOr(S.String).pipe(T.Body("modified_on"))),
         }),
       ).annotate({ identifier: "DeployHooksListResultItem" });
     case 3:
-      return S.Array(__S(18, __c2, 2));
+      return S.Array(__S(58, __c7, 2));
     case 4:
-      return S.suspend(() => __S(19, __c2, 3).pipe(T.EnvelopePayloadRoot())).annotate({
+      return S.suspend(() => __S(59, __c7, 3).pipe(T.EnvelopePayloadRoot())).annotate({
         identifier: "DeployHooksListResponse",
       });
   }
 }
-function __c3(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1993,7 +3608,7 @@ function __c3(j: number): any {
       ).annotate({ identifier: "DeployHooksTriggerResponse" });
   }
 }
-function __c4(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2013,7 +3628,7 @@ function __c4(j: number): any {
       ).annotate({ identifier: "DeployHooksUpdateRequest" });
   }
 }
-function __c5(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2036,7 +3651,7 @@ function __c5(j: number): any {
       ).annotate({ identifier: "GetAccountLimitsResponse" });
   }
 }
-function __c6(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2053,13 +3668,48 @@ function __c6(j: number): any {
       ).annotate({ identifier: "GetBuildRequest" });
   }
 }
-function __c7(j: number): any {
+function __c12(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          externalScriptId: S.String.pipe(T.Label("external_script_id")),
+          branch: S.optional(S.String),
+          commitHash: S.optional(S.String.pipe(T.Body("commit_hash"))),
+          seedRepo: S.optional(__S(104, __c13, 0).pipe(T.Body("seed_repo"))),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/accounts/{account_id}/builds/workers/{external_script_id}/builds",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreateBuildRequest" });
+  }
+}
+function __c13(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          branch: S.optional(S.String),
+          files: S.optional(__S(129, __c16, 1)),
+          owner: S.String,
+          path: S.optional(S.String),
+          provider: S.String,
+          repository: S.String,
+        }),
+      ).annotate({ identifier: "CreateBuildRequestSeedRepo" });
+  }
+}
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, S.String);
   }
 }
-function __c8(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2074,20 +3724,20 @@ function __c8(j: number): any {
           commitMessage: S.optional(S.NullOr(S.String).pipe(T.Body("commit_message"))),
           deployCommand: S.optional(S.NullOr(S.String).pipe(T.Body("deploy_command"))),
           environmentVariables: S.optional(
-            S.NullOr(__S(56, __c7, 0)).pipe(T.Body("environment_variables")),
+            S.NullOr(__S(112, __c14, 0)).pipe(T.Body("environment_variables")),
           ),
           providerAccountName: S.optional(S.NullOr(S.String).pipe(T.Body("provider_account_name"))),
           providerType: S.optional(S.NullOr(S.String).pipe(T.Body("provider_type"))),
           repoName: S.optional(S.NullOr(S.String).pipe(T.Body("repo_name"))),
           rootDirectory: S.optional(S.NullOr(S.String).pipe(T.Body("root_directory"))),
         }),
-      ).annotate({ identifier: "GetBuildResponseBuildTriggerMetadata" });
+      ).annotate({ identifier: "CreateBuildResponseBuildTriggerMetadata" });
     case 1:
       return S.suspend(() =>
         S.Struct({
           deployHookName: S.optional(S.NullOr(S.String).pipe(T.Body("deploy_hook_name"))),
         }),
-      ).annotate({ identifier: "GetBuildResponseDeployHook" });
+      ).annotate({ identifier: "CreateBuildResponseDeployHook" });
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -2095,12 +3745,12 @@ function __c8(j: number): any {
           createdOn: S.optional(S.NullOr(S.String).pipe(T.Body("created_on"))),
           pullRequestUrl: S.optional(S.NullOr(S.String).pipe(T.Body("pull_request_url"))),
         }),
-      ).annotate({ identifier: "GetBuildResponsePullRequest" });
+      ).annotate({ identifier: "CreateBuildResponsePullRequest" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          branchExcludes: S.optional(S.NullOr(__S(216, __c27, 0)).pipe(T.Body("branch_excludes"))),
-          branchIncludes: S.optional(S.NullOr(__S(216, __c27, 0)).pipe(T.Body("branch_includes"))),
+          branchExcludes: S.optional(S.NullOr(__S(144, __c18, 0)).pipe(T.Body("branch_excludes"))),
+          branchIncludes: S.optional(S.NullOr(__S(144, __c18, 0)).pipe(T.Body("branch_includes"))),
           buildCachingEnabled: S.optional(
             S.NullOr(S.Boolean).pipe(T.Body("build_caching_enabled")),
           ),
@@ -2110,37 +3760,76 @@ function __c8(j: number): any {
           deployCommand: S.optional(S.NullOr(S.String).pipe(T.Body("deploy_command"))),
           externalScriptId: S.optional(S.NullOr(S.String).pipe(T.Body("external_script_id"))),
           modifiedOn: S.optional(S.NullOr(S.String).pipe(T.Body("modified_on"))),
-          pathExcludes: S.optional(S.NullOr(__S(216, __c27, 0)).pipe(T.Body("path_excludes"))),
-          pathIncludes: S.optional(S.NullOr(__S(216, __c27, 0)).pipe(T.Body("path_includes"))),
-          repoConnection: S.optional(S.NullOr(__S(224, __c28, 0)).pipe(T.Body("repo_connection"))),
+          pathExcludes: S.optional(S.NullOr(__S(144, __c18, 0)).pipe(T.Body("path_excludes"))),
+          pathIncludes: S.optional(S.NullOr(__S(144, __c18, 0)).pipe(T.Body("path_includes"))),
+          repoConnection: S.optional(S.NullOr(__S(136, __c17, 0)).pipe(T.Body("repo_connection"))),
           rootDirectory: S.optional(S.NullOr(S.String).pipe(T.Body("root_directory"))),
           triggerName: S.optional(S.NullOr(S.String).pipe(T.Body("trigger_name"))),
           triggerUuid: S.optional(S.NullOr(S.String).pipe(T.Body("trigger_uuid"))),
         }),
-      ).annotate({ identifier: "GetBuildResponseTrigger" });
+      ).annotate({ identifier: "CreateBuildResponseTrigger" });
     case 4:
       return S.suspend(() =>
         S.Struct({
           buildOutcome: S.optional(S.NullOr(S.String).pipe(T.Body("build_outcome"))),
           buildTriggerMetadata: S.optional(
-            S.NullOr(__S(64, __c8, 0)).pipe(T.Body("build_trigger_metadata")),
+            S.NullOr(__S(120, __c15, 0)).pipe(T.Body("build_trigger_metadata")),
           ),
           buildUuid: S.optional(S.NullOr(S.String).pipe(T.Body("build_uuid"))),
           createdOn: S.optional(S.NullOr(S.String).pipe(T.Body("created_on"))),
-          deployHook: S.optional(S.NullOr(__S(65, __c8, 1)).pipe(T.Body("deploy_hook"))),
+          deployHook: S.optional(S.NullOr(__S(121, __c15, 1)).pipe(T.Body("deploy_hook"))),
           initializingOn: S.optional(S.NullOr(S.String).pipe(T.Body("initializing_on"))),
           modifiedOn: S.optional(S.NullOr(S.String).pipe(T.Body("modified_on"))),
           previewUrl: S.optional(S.NullOr(S.String).pipe(T.Body("preview_url"))),
-          pullRequest: S.optional(S.NullOr(__S(66, __c8, 2)).pipe(T.Body("pull_request"))),
+          pullRequest: S.optional(S.NullOr(__S(122, __c15, 2)).pipe(T.Body("pull_request"))),
           runningOn: S.optional(S.NullOr(S.String).pipe(T.Body("running_on"))),
           status: S.optional(S.NullOr(S.String)),
           stoppedOn: S.optional(S.NullOr(S.String).pipe(T.Body("stopped_on"))),
-          trigger: S.optional(S.NullOr(__S(67, __c8, 3))),
+          trigger: S.optional(S.NullOr(__S(123, __c15, 3))),
         }),
-      ).annotate({ identifier: "GetBuildResponse" });
+      ).annotate({ identifier: "CreateBuildResponse" });
   }
 }
-function __c9(j: number): any {
+function __c16(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          content: S.String,
+          filename: S.String,
+          isBase64: S.optional(S.Boolean),
+          replace: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CreateBuildRequestSeedRepoFilesItem" });
+    case 1:
+      return S.Array(__S(128, __c16, 0));
+  }
+}
+function __c17(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          createdOn: S.optional(S.NullOr(S.String).pipe(T.Body("created_on"))),
+          deletedOn: S.optional(S.NullOr(S.String).pipe(T.Body("deleted_on"))),
+          modifiedOn: S.optional(S.NullOr(S.String).pipe(T.Body("modified_on"))),
+          providerAccountId: S.optional(S.NullOr(S.String).pipe(T.Body("provider_account_id"))),
+          providerAccountName: S.optional(S.NullOr(S.String).pipe(T.Body("provider_account_name"))),
+          providerType: S.optional(S.NullOr(S.String).pipe(T.Body("provider_type"))),
+          repoConnectionUuid: S.optional(S.NullOr(S.String).pipe(T.Body("repo_connection_uuid"))),
+          repoId: S.optional(S.NullOr(S.String).pipe(T.Body("repo_id"))),
+          repoName: S.optional(S.NullOr(S.String).pipe(T.Body("repo_name"))),
+        }),
+      ).annotate({ identifier: "CreateBuildResponseTriggerRepoConnection" });
+  }
+}
+function __c18(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2151,19 +3840,19 @@ function __c9(j: number): any {
       ).annotate({ identifier: "GetBuildsByVersionRequest" });
   }
 }
-function __c10(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
-      return S.Record(S.String, __S(68, __c8, 4));
+      return S.Record(S.String, __S(124, __c15, 4));
     case 1:
       return S.suspend(() =>
         S.Struct({
-          builds: S.optional(S.NullOr(__S(80, __c10, 0))),
+          builds: S.optional(S.NullOr(__S(160, __c20, 0))),
         }),
       ).annotate({ identifier: "GetBuildsByVersionResponse" });
   }
 }
-function __c11(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2182,18 +3871,18 @@ function __c11(j: number): any {
     case 1:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
     case 2:
-      return S.Array(__S(89, __c11, 1));
+      return S.Array(__S(169, __c21, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           cursor: S.optional(S.NullOr(S.String)),
-          lines: S.optional(S.NullOr(__S(90, __c11, 2))),
+          lines: S.optional(S.NullOr(__S(170, __c21, 2))),
           truncated: S.optional(S.NullOr(S.Boolean)),
         }),
       ).annotate({ identifier: "GetBuildsLogResponse" });
   }
 }
-function __c12(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2206,7 +3895,39 @@ function __c12(j: number): any {
       ).annotate({ identifier: "GetLatestBuildsRequest" });
   }
 }
-function __c13(j: number): any {
+function __c23(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          scriptTag: S.String.pipe(T.Label("script_tag")),
+          previewId: S.String.pipe(T.Label("preview_id")),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/accounts/{account_id}/builds/workers/{script_tag}/previews/{preview_id}",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetPreviewRequest" });
+  }
+}
+function __c24(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          autoBuild: S.optional(S.NullOr(S.Boolean).pipe(T.Body("auto_build"))),
+          autoDelete: S.optional(S.NullOr(S.Boolean).pipe(T.Body("auto_delete"))),
+          branch: S.optional(S.NullOr(S.String)),
+          previewId: S.optional(S.NullOr(S.String).pipe(T.Body("preview_id"))),
+          settings: S.optional(S.NullOr(__S(418, __c52, 2))),
+        }),
+      ).annotate({ identifier: "GetPreviewResponse" });
+  }
+}
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2231,40 +3952,31 @@ function __c13(j: number): any {
           configFile: S.optional(S.NullOr(S.String).pipe(T.Body("config_file"))),
           defaultWorkerName: S.optional(S.NullOr(S.String).pipe(T.Body("default_worker_name"))),
           deployTool: S.optional(S.NullOr(S.String).pipe(T.Body("deploy_tool"))),
-          envWorkerNames: S.optional(S.NullOr(__S(56, __c7, 0)).pipe(T.Body("env_worker_names"))),
+          envWorkerNames: S.optional(S.NullOr(__S(112, __c14, 0)).pipe(T.Body("env_worker_names"))),
           packageManager: S.optional(S.NullOr(S.String).pipe(T.Body("package_manager"))),
-          scripts: S.optional(S.NullOr(__S(56, __c7, 0))),
+          scripts: S.optional(S.NullOr(__S(112, __c14, 0))),
         }),
       ).annotate({ identifier: "GetReposConfigAutofillResponse" });
   }
 }
-function __c14(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          buildTokenName: S.String.pipe(T.Body("build_token_name")),
-          buildTokenSecret: S.String.pipe(T.Body("build_token_secret"), T.SensitiveValue({})),
-          cloudflareTokenId: S.String.pipe(T.Body("cloudflare_token_id")),
-        }).pipe(T.Http({ method: "POST", uri: "/accounts/{account_id}/builds/tokens", code: 200 })),
-      ).annotate({ identifier: "CreateTokenRequest" });
+          scriptTag: S.String.pipe(T.Label("script_tag")),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/accounts/{account_id}/builds/workers/{script_tag}",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetWorkerRequest" });
   }
 }
-function __c15(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          buildTokenName: S.optional(S.NullOr(S.String).pipe(T.Body("build_token_name"))),
-          buildTokenUuid: S.optional(S.NullOr(S.String).pipe(T.Body("build_token_uuid"))),
-          cloudflareTokenId: S.optional(S.NullOr(S.String).pipe(T.Body("cloudflare_token_id"))),
-          ownerType: S.optional(S.NullOr(S.String).pipe(T.Body("owner_type"))),
-        }),
-      ).annotate({ identifier: "CreateTokenResponse" });
-  }
-}
-function __c16(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2281,15 +3993,73 @@ function __c16(j: number): any {
           }),
         ),
       ).annotate({ identifier: "ListBuildsRequest" });
+  }
+}
+function __c28(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(124, __c15, 4));
     case 1:
-      return S.Array(__S(68, __c8, 4));
-    case 2:
-      return S.suspend(() => __S(129, __c16, 1).pipe(T.EnvelopePayloadRoot())).annotate({
+      return S.suspend(() => __S(224, __c28, 0).pipe(T.EnvelopePayloadRoot())).annotate({
         identifier: "ListBuildsResponse",
       });
   }
 }
-function __c17(j: number): any {
+function __c29(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          scriptTag: S.String.pipe(T.Label("script_tag")),
+          previewId: S.String.pipe(T.Label("preview_id")),
+          page: S.optional(S.Number.pipe(T.Query())),
+          perPage: S.optional(S.Number.pipe(T.Query("per_page"))),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/accounts/{account_id}/builds/workers/{script_tag}/previews/{preview_id}/builds",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ListPreviewBuildsRequest" });
+  }
+}
+function __c30(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          scriptTag: S.String.pipe(T.Label("script_tag")),
+          page: S.optional(S.Number.pipe(T.Query())),
+          perPage: S.optional(S.Number.pipe(T.Query("per_page"))),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/accounts/{account_id}/builds/workers/{script_tag}/previews",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ListPreviewsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          autoBuild: S.optional(S.NullOr(S.Boolean).pipe(T.Body("auto_build"))),
+          autoDelete: S.optional(S.NullOr(S.Boolean).pipe(T.Body("auto_delete"))),
+          branch: S.optional(S.NullOr(S.String)),
+          previewId: S.optional(S.NullOr(S.String).pipe(T.Body("preview_id"))),
+        }),
+      ).annotate({ identifier: "ListPreviewsResultItem" });
+    case 2:
+      return S.Array(__S(241, __c30, 1));
+    case 3:
+      return S.suspend(() => __S(242, __c30, 2).pipe(T.EnvelopePayloadRoot())).annotate({
+        identifier: "ListPreviewsResponse",
+      });
+  }
+}
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2300,14 +4070,35 @@ function __c17(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/accounts/{account_id}/builds/tokens", code: 200 })),
       ).annotate({ identifier: "ListTokensRequest" });
     case 1:
-      return S.Array(__S(120, __c15, 0));
+      return S.Array(__S(368, __c46, 0));
     case 2:
-      return S.suspend(() => __S(137, __c17, 1).pipe(T.EnvelopePayloadRoot())).annotate({
+      return S.suspend(() => __S(249, __c31, 1).pipe(T.EnvelopePayloadRoot())).annotate({
         identifier: "ListTokensResponse",
       });
   }
 }
-function __c18(j: number): any {
+function __c32(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          scriptTag: S.String.pipe(T.Label("script_tag")),
+          previewId: S.String.pipe(T.Label("preview_id")),
+          branch: S.optional(S.String),
+          commitHash: S.optional(S.String.pipe(T.Body("commit_hash"))),
+          seedRepo: S.optional(__S(104, __c13, 0).pipe(T.Body("seed_repo"))),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/accounts/{account_id}/builds/workers/{script_tag}/previews/{preview_id}/builds",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "CreatePreviewBuildRequest" });
+  }
+}
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2323,14 +4114,14 @@ function __c18(j: number): any {
         ),
       ).annotate({ identifier: "ListTriggersRequest" });
     case 1:
-      return S.Array(__S(232, __c29, 0));
+      return S.Array(__S(400, __c50, 0));
     case 2:
-      return S.suspend(() => __S(145, __c18, 1).pipe(T.EnvelopePayloadRoot())).annotate({
+      return S.suspend(() => __S(265, __c33, 1).pipe(T.EnvelopePayloadRoot())).annotate({
         identifier: "ListTriggersResponse",
       });
   }
 }
-function __c19(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2347,7 +4138,7 @@ function __c19(j: number): any {
       ).annotate({ identifier: "ListTriggersEnvironmentVariablesRequest" });
   }
 }
-function __c20(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2358,45 +4149,87 @@ function __c20(j: number): any {
         }),
       ).annotate({ identifier: "ListTriggersEnvironmentVariablesResultValue" });
     case 1:
-      return S.Record(S.String, __S(160, __c20, 0));
+      return S.Record(S.String, __S(280, __c35, 0));
     case 2:
-      return S.suspend(() => __S(161, __c20, 1).pipe(T.EnvelopePayloadRoot())).annotate({
+      return S.suspend(() => __S(281, __c35, 1).pipe(T.EnvelopePayloadRoot())).annotate({
         identifier: "ListTriggersEnvironmentVariablesResponse",
       });
   }
 }
-function __c21(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          content: S.String,
-          filename: S.String,
-          isBase64: S.optional(S.Boolean),
-          replace: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "TriggersCreateBuildRequestSeedRepoFilesItem" });
-    case 1:
-      return S.Array(__S(168, __c21, 0));
-    case 2:
+          accountId: S.String.pipe(T.Label("account_id")),
+          scriptTag: S.String.pipe(T.Label("script_tag")),
+          deployCommand: S.optional(S.String.pipe(T.Body("deploy_command"))),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/accounts/{account_id}/builds/workers/{script_tag}/migrate_to_previews",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "MigrateWorkerToPreviewsRequest" });
+  }
+}
+function __c37(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          scriptTag: S.String.pipe(T.Label("script_tag")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/accounts/{account_id}/builds/workers/{script_tag}/purge_build_cache",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "PurgeWorkerBuildCacheRequest" });
+  }
+}
+function __c38(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          scriptTag: S.String.pipe(T.Label("script_tag")),
+          buildUuid: S.String.pipe(T.Label("build_uuid")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/accounts/{account_id}/builds/workers/{script_tag}/builds/{build_uuid}/retry",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "RetryBuildRequest" });
+  }
+}
+function __c39(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           owner: S.String,
           provider: S.String,
           repository: S.String,
           branch: S.optional(S.String),
-          files: S.optional(__S(169, __c21, 1)),
+          files: S.optional(__S(129, __c16, 1)),
           path: S.optional(S.String),
         }),
       ).annotate({ identifier: "TriggersCreateBuildRequestSeedRepo" });
-    case 3:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           triggerUuid: S.String.pipe(T.Label("trigger_uuid")),
           branch: S.optional(S.String),
           commitHash: S.optional(S.String.pipe(T.Body("commit_hash"))),
-          seedRepo: S.optional(__S(170, __c21, 2).pipe(T.Body("seed_repo"))),
+          seedRepo: S.optional(__S(312, __c39, 0).pipe(T.Body("seed_repo"))),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2407,7 +4240,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "TriggersCreateBuildRequest" });
   }
 }
-function __c22(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2424,21 +4257,64 @@ function __c22(j: number): any {
       ).annotate({ identifier: "TriggersPurgeCacheRequest" });
   }
 }
-function __c23(j: number): any {
+function __c41(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          scriptTag: S.String.pipe(T.Label("script_tag")),
+          previewId: S.String.pipe(T.Label("preview_id")),
+          autoBuild: S.optional(S.Boolean.pipe(T.Body("auto_build"))),
+          autoDelete: S.optional(S.Boolean.pipe(T.Body("auto_delete"))),
+          branch: S.optional(S.String),
+          settings: S.optional(__S(337, __c42, 1)),
+        }).pipe(
+          T.Http({
+            method: "PATCH",
+            uri: "/accounts/{account_id}/builds/workers/{script_tag}/previews/{preview_id}",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "UpdatePreviewRequest" });
+  }
+}
+function __c42(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Record(S.String, /*@__PURE__*/ S.NullOr(__S(432, __c54, 0)));
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          buildCachingEnabled: S.optional(S.Boolean.pipe(T.Body("build_caching_enabled"))),
+          buildCommand: S.optional(S.String.pipe(T.Body("build_command"))),
+          buildTokenUuid: S.optional(S.String.pipe(T.Body("build_token_uuid"))),
+          deployCommand: S.optional(S.String.pipe(T.Body("deploy_command"))),
+          environmentVariables: S.optional(
+            __S(336, __c42, 0).pipe(T.Body("environment_variables")),
+          ),
+          pathExcludes: S.optional(__S(144, __c18, 0).pipe(T.Body("path_excludes"))),
+          pathIncludes: S.optional(__S(144, __c18, 0).pipe(T.Body("path_includes"))),
+          rootDirectory: S.optional(S.String.pipe(T.Body("root_directory"))),
+        }),
+      ).annotate({ identifier: "UpdatePreviewRequestSettings" });
+  }
+}
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           triggerUuid: S.String.pipe(T.Label("trigger_uuid")),
-          branchExcludes: S.optional(__S(216, __c27, 0).pipe(T.Body("branch_excludes"))),
-          branchIncludes: S.optional(__S(216, __c27, 0).pipe(T.Body("branch_includes"))),
+          branchExcludes: S.optional(__S(144, __c18, 0).pipe(T.Body("branch_excludes"))),
+          branchIncludes: S.optional(__S(144, __c18, 0).pipe(T.Body("branch_includes"))),
           buildCachingEnabled: S.optional(S.Boolean.pipe(T.Body("build_caching_enabled"))),
           buildCommand: S.optional(S.String.pipe(T.Body("build_command"))),
           buildTokenUuid: S.optional(S.String.pipe(T.Body("build_token_uuid"))),
           deployCommand: S.optional(S.String.pipe(T.Body("deploy_command"))),
-          pathExcludes: S.optional(__S(216, __c27, 0).pipe(T.Body("path_excludes"))),
-          pathIncludes: S.optional(__S(216, __c27, 0).pipe(T.Body("path_includes"))),
+          pathExcludes: S.optional(__S(144, __c18, 0).pipe(T.Body("path_excludes"))),
+          pathIncludes: S.optional(__S(144, __c18, 0).pipe(T.Body("path_includes"))),
           rootDirectory: S.optional(S.String.pipe(T.Body("root_directory"))),
           triggerName: S.optional(S.String.pipe(T.Body("trigger_name"))),
         }).pipe(
@@ -2451,7 +4327,61 @@ function __c23(j: number): any {
       ).annotate({ identifier: "UpdateTriggerRequest" });
   }
 }
-function __c24(j: number): any {
+function __c44(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          branch: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "UpdateWorkerRequestGitRepository" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          scriptTag: S.String.pipe(T.Label("script_tag")),
+          patchExistingPreviews: S.optional(S.Boolean.pipe(T.Query("patch_existing_previews"))),
+          gitRepository: S.optional(__S(352, __c44, 0).pipe(T.Body("git_repository"))),
+          previewsBaseConfig: S.optional(__S(337, __c42, 1).pipe(T.Body("previews_base_config"))),
+          previewsEnabled: S.optional(S.Boolean.pipe(T.Body("previews_enabled"))),
+          productionSettings: S.optional(__S(337, __c42, 1).pipe(T.Body("production_settings"))),
+        }).pipe(
+          T.Http({
+            method: "PATCH",
+            uri: "/accounts/{account_id}/builds/workers/{script_tag}",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "UpdateWorkerRequest" });
+  }
+}
+function __c45(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          buildTokenName: S.String.pipe(T.Body("build_token_name")),
+          buildTokenSecret: S.String.pipe(T.Body("build_token_secret"), T.SensitiveValue({})),
+          cloudflareTokenId: S.String.pipe(T.Body("cloudflare_token_id")),
+        }).pipe(T.Http({ method: "POST", uri: "/accounts/{account_id}/builds/tokens", code: 200 })),
+      ).annotate({ identifier: "CreateTokenRequest" });
+  }
+}
+function __c46(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          buildTokenName: S.optional(S.NullOr(S.String).pipe(T.Body("build_token_name"))),
+          buildTokenUuid: S.optional(S.NullOr(S.String).pipe(T.Body("build_token_uuid"))),
+          cloudflareTokenId: S.optional(S.NullOr(S.String).pipe(T.Body("cloudflare_token_id"))),
+          ownerType: S.optional(S.NullOr(S.String).pipe(T.Body("owner_type"))),
+        }),
+      ).annotate({ identifier: "CreateTokenResponse" });
+  }
+}
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2472,23 +4402,14 @@ function __c24(j: number): any {
       ).annotate({ identifier: "UpsertReposConnectionRequest" });
   }
 }
-function __c25(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          isSecret: S.Boolean.pipe(T.Body("is_secret")),
-          value: S.String,
-        }),
-      ).annotate({ identifier: "UpsertTriggersEnvironmentVariableRequestBodyValue" });
-    case 1:
-      return S.Record(S.String, __S(200, __c25, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           triggerUuid: S.String.pipe(T.Label("trigger_uuid")),
-          body: __S(201, __c25, 1).pipe(T.HttpBody()),
+          body: __S(440, __c55, 0).pipe(T.HttpBody()),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -2499,20 +4420,20 @@ function __c25(j: number): any {
       ).annotate({ identifier: "UpsertTriggersEnvironmentVariableRequest" });
   }
 }
-function __c26(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          branchExcludes: __S(216, __c27, 0).pipe(T.Body("branch_excludes")),
-          branchIncludes: __S(216, __c27, 0).pipe(T.Body("branch_includes")),
+          branchExcludes: __S(144, __c18, 0).pipe(T.Body("branch_excludes")),
+          branchIncludes: __S(144, __c18, 0).pipe(T.Body("branch_includes")),
           buildCommand: S.String.pipe(T.Body("build_command")),
           buildTokenUuid: S.String.pipe(T.Body("build_token_uuid")),
           deployCommand: S.String.pipe(T.Body("deploy_command")),
           externalScriptId: S.String.pipe(T.Body("external_script_id")),
-          pathExcludes: __S(216, __c27, 0).pipe(T.Body("path_excludes")),
-          pathIncludes: __S(216, __c27, 0).pipe(T.Body("path_includes")),
+          pathExcludes: __S(144, __c18, 0).pipe(T.Body("path_excludes")),
+          pathIncludes: __S(144, __c18, 0).pipe(T.Body("path_includes")),
           repoConnectionUuid: S.String.pipe(T.Body("repo_connection_uuid")),
           rootDirectory: S.String.pipe(T.Body("root_directory")),
           triggerName: S.String.pipe(T.Body("trigger_name")),
@@ -2523,37 +4444,13 @@ function __c26(j: number): any {
       ).annotate({ identifier: "CreateTriggerRequest" });
   }
 }
-function __c27(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-  }
-}
-function __c28(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          createdOn: S.optional(S.NullOr(S.String).pipe(T.Body("created_on"))),
-          deletedOn: S.optional(S.NullOr(S.String).pipe(T.Body("deleted_on"))),
-          modifiedOn: S.optional(S.NullOr(S.String).pipe(T.Body("modified_on"))),
-          providerAccountId: S.optional(S.NullOr(S.String).pipe(T.Body("provider_account_id"))),
-          providerAccountName: S.optional(S.NullOr(S.String).pipe(T.Body("provider_account_name"))),
-          providerType: S.optional(S.NullOr(S.String).pipe(T.Body("provider_type"))),
-          repoConnectionUuid: S.optional(S.NullOr(S.String).pipe(T.Body("repo_connection_uuid"))),
-          repoId: S.optional(S.NullOr(S.String).pipe(T.Body("repo_id"))),
-          repoName: S.optional(S.NullOr(S.String).pipe(T.Body("repo_name"))),
-        }),
-      ).annotate({ identifier: "CreateTriggerResponseRepoConnection" });
-  }
-}
-function __c29(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          branchExcludes: S.optional(S.NullOr(__S(216, __c27, 0)).pipe(T.Body("branch_excludes"))),
-          branchIncludes: S.optional(S.NullOr(__S(216, __c27, 0)).pipe(T.Body("branch_includes"))),
+          branchExcludes: S.optional(S.NullOr(__S(144, __c18, 0)).pipe(T.Body("branch_excludes"))),
+          branchIncludes: S.optional(S.NullOr(__S(144, __c18, 0)).pipe(T.Body("branch_includes"))),
           buildCachingEnabled: S.optional(
             S.NullOr(S.Boolean).pipe(T.Body("build_caching_enabled")),
           ),
@@ -2565,9 +4462,9 @@ function __c29(j: number): any {
           deployCommand: S.optional(S.NullOr(S.String).pipe(T.Body("deploy_command"))),
           externalScriptId: S.optional(S.NullOr(S.String).pipe(T.Body("external_script_id"))),
           modifiedOn: S.optional(S.NullOr(S.String).pipe(T.Body("modified_on"))),
-          pathExcludes: S.optional(S.NullOr(__S(216, __c27, 0)).pipe(T.Body("path_excludes"))),
-          pathIncludes: S.optional(S.NullOr(__S(216, __c27, 0)).pipe(T.Body("path_includes"))),
-          repoConnection: S.optional(S.NullOr(__S(224, __c28, 0)).pipe(T.Body("repo_connection"))),
+          pathExcludes: S.optional(S.NullOr(__S(144, __c18, 0)).pipe(T.Body("path_excludes"))),
+          pathIncludes: S.optional(S.NullOr(__S(144, __c18, 0)).pipe(T.Body("path_includes"))),
+          repoConnection: S.optional(S.NullOr(__S(136, __c17, 0)).pipe(T.Body("repo_connection"))),
           rootDirectory: S.optional(S.NullOr(S.String).pipe(T.Body("root_directory"))),
           triggerName: S.optional(S.NullOr(S.String).pipe(T.Body("trigger_name"))),
           triggerUuid: S.optional(S.NullOr(S.String).pipe(T.Body("trigger_uuid"))),
@@ -2575,7 +4472,132 @@ function __c29(j: number): any {
       ).annotate({ identifier: "CreateTriggerResponse" });
   }
 }
-function __c30(j: number): any {
+function __c51(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          branch: S.String,
+          providerAccountId: S.String.pipe(T.Body("provider_account_id")),
+          providerAccountName: S.String.pipe(T.Body("provider_account_name")),
+          providerType: S.String.pipe(T.Body("provider_type")),
+          repoId: S.String.pipe(T.Body("repo_id")),
+          repoName: S.String.pipe(T.Body("repo_name")),
+          grantId: S.optional(S.String.pipe(T.Body("grant_id"))),
+        }),
+      ).annotate({ identifier: "CreateWorkerRequestGitRepository" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          buildCachingEnabled: S.optional(S.Boolean.pipe(T.Body("build_caching_enabled"))),
+          buildCommand: S.String.pipe(T.Body("build_command")),
+          buildTokenUuid: S.String.pipe(T.Body("build_token_uuid")),
+          deployCommand: S.String.pipe(T.Body("deploy_command")),
+          environmentVariables: S.optional(
+            __S(440, __c55, 0).pipe(T.Body("environment_variables")),
+          ),
+          pathExcludes: S.optional(__S(144, __c18, 0).pipe(T.Body("path_excludes"))),
+          pathIncludes: S.optional(__S(144, __c18, 0).pipe(T.Body("path_includes"))),
+          rootDirectory: S.optional(S.String.pipe(T.Body("root_directory"))),
+        }),
+      ).annotate({ identifier: "CreateWorkerRequestPreviewsBaseConfig" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          gitRepository: __S(408, __c51, 0).pipe(T.Body("git_repository")),
+          previewsBaseConfig: __S(409, __c51, 1).pipe(T.Body("previews_base_config")),
+          previewsEnabled: S.Boolean.pipe(T.Body("previews_enabled")),
+          productionSettings: __S(409, __c51, 1).pipe(T.Body("production_settings")),
+          scriptTag: S.String.pipe(T.Body("script_tag")),
+        }).pipe(
+          T.Http({ method: "POST", uri: "/accounts/{account_id}/builds/workers", code: 201 }),
+        ),
+      ).annotate({ identifier: "CreateWorkerRequest" });
+  }
+}
+function __c52(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          createdOn: S.optional(S.NullOr(S.String).pipe(T.Body("created_on"))),
+          isSecret: S.optional(S.NullOr(S.Boolean).pipe(T.Body("is_secret"))),
+          value: S.optional(S.NullOr(S.String)),
+        }),
+      ).annotate({ identifier: "CreateWorkerResponsePreviewsBaseConfigEnvironmentVariablesValue" });
+    case 1:
+      return S.Record(S.String, __S(416, __c52, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          buildCachingEnabled: S.optional(
+            S.NullOr(S.Boolean).pipe(T.Body("build_caching_enabled")),
+          ),
+          buildCommand: S.optional(S.NullOr(S.String).pipe(T.Body("build_command"))),
+          buildTokenUuid: S.optional(S.NullOr(S.String).pipe(T.Body("build_token_uuid"))),
+          deployCommand: S.optional(S.NullOr(S.String).pipe(T.Body("deploy_command"))),
+          environmentVariables: S.optional(
+            S.NullOr(__S(417, __c52, 1)).pipe(T.Body("environment_variables")),
+          ),
+          pathExcludes: S.optional(S.NullOr(__S(144, __c18, 0)).pipe(T.Body("path_excludes"))),
+          pathIncludes: S.optional(S.NullOr(__S(144, __c18, 0)).pipe(T.Body("path_includes"))),
+          proposedDeployCommand: S.optional(
+            S.NullOr(S.String).pipe(T.Body("proposed_deploy_command")),
+          ),
+          rootDirectory: S.optional(S.NullOr(S.String).pipe(T.Body("root_directory"))),
+        }),
+      ).annotate({ identifier: "CreateWorkerResponsePreviewsBaseConfig" });
+  }
+}
+function __c53(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          branch: S.optional(S.NullOr(S.String)),
+          grantId: S.optional(S.NullOr(S.String).pipe(T.Body("grant_id"))),
+          providerAccountId: S.optional(S.NullOr(S.String).pipe(T.Body("provider_account_id"))),
+          providerAccountName: S.optional(S.NullOr(S.String).pipe(T.Body("provider_account_name"))),
+          providerType: S.optional(S.NullOr(S.String).pipe(T.Body("provider_type"))),
+          repoId: S.optional(S.NullOr(S.String).pipe(T.Body("repo_id"))),
+          repoName: S.optional(S.NullOr(S.String).pipe(T.Body("repo_name"))),
+        }),
+      ).annotate({ identifier: "CreateWorkerResponseGitRepository" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          gitRepository: S.optional(S.NullOr(__S(424, __c53, 0)).pipe(T.Body("git_repository"))),
+          previewsBaseConfig: S.optional(
+            S.NullOr(__S(418, __c52, 2)).pipe(T.Body("previews_base_config")),
+          ),
+          previewsEnabled: S.optional(S.NullOr(S.Boolean).pipe(T.Body("previews_enabled"))),
+          productionSettings: S.optional(
+            S.NullOr(__S(418, __c52, 2)).pipe(T.Body("production_settings")),
+          ),
+          scriptTag: S.optional(S.NullOr(S.String).pipe(T.Body("script_tag"))),
+        }),
+      ).annotate({ identifier: "CreateWorkerResponse" });
+  }
+}
+function __c54(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          isSecret: S.Boolean.pipe(T.Body("is_secret")),
+          value: S.String,
+        }),
+      ).annotate({ identifier: "CreateWorkerRequestPreviewsBaseConfigEnvironmentVariablesValue" });
+  }
+}
+function __c55(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Record(S.String, __S(432, __c54, 0));
+  }
+}
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2592,7 +4614,7 @@ function __c30(j: number): any {
       ).annotate({ identifier: "DeleteReposConnectionRequest" });
   }
 }
-function __c31(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Unknown.pipe(T.EnvelopePayloadRoot())).annotate({
@@ -2600,7 +4622,7 @@ function __c31(j: number): any {
       });
   }
 }
-function __c32(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2617,7 +4639,7 @@ function __c32(j: number): any {
       ).annotate({ identifier: "DeleteTokenRequest" });
   }
 }
-function __c33(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2632,76 +4654,6 @@ function __c33(j: number): any {
           }),
         ),
       ).annotate({ identifier: "DeleteTriggerRequest" });
-  }
-}
-function __c34(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          accountId: S.String.pipe(T.Label("account_id")),
-          triggerUuid: S.String.pipe(T.Label("trigger_uuid")),
-          environmentVariableKey: S.String.pipe(T.Label("environment_variable_key")),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
-            uri: "/accounts/{account_id}/builds/triggers/{trigger_uuid}/environment_variables/{environment_variable_key}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "DeleteTriggersEnvironmentVariableRequest" });
-  }
-}
-function __c35(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          accountId: S.String.pipe(T.Label("account_id")),
-          scriptName: S.String.pipe(T.Label("script_name")),
-          branch: S.String,
-          deployHookName: S.String.pipe(T.Body("deploy_hook_name")),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/accounts/{account_id}/builds/workers/{script_name}/deploy_hooks",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "DeployHooksCreateRequest" });
-  }
-}
-function __c36(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          branch: S.optional(S.NullOr(S.String)),
-          createdOn: S.optional(S.NullOr(S.String).pipe(T.Body("created_on"))),
-          deployHookName: S.optional(S.NullOr(S.String).pipe(T.Body("deploy_hook_name"))),
-          deployHookUuid: S.optional(S.NullOr(S.String).pipe(T.Body("deploy_hook_uuid"))),
-          externalScriptId: S.optional(S.NullOr(S.String).pipe(T.Body("external_script_id"))),
-          modifiedOn: S.optional(S.NullOr(S.String).pipe(T.Body("modified_on"))),
-        }),
-      ).annotate({ identifier: "DeployHooksCreateResponse" });
-  }
-}
-function __c37(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          accountId: S.String.pipe(T.Label("account_id")),
-          scriptName: S.String.pipe(T.Label("script_name")),
-          deployHookUuid: S.String.pipe(T.Label("deploy_hook_uuid")),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
-            uri: "/accounts/{account_id}/builds/workers/{script_name}/deploy_hooks/{deploy_hook_uuid}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "DeployHooksDeleteRequest" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.
