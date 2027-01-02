@@ -282,20 +282,25 @@ export const execute = (
   });
 
 /** `template` is the operation's `T.Http` uri: an `HttpClientError` of the first hop shows it after the origin. */
-export const send = (
+export const send = <E = HttpClientError.HttpClientError, R = never>(
   context: Context.Context<any>,
-  client: HttpClient.HttpClient,
+  client: HttpClient.HttpClient.With<E, R>,
   request: HttpClientRequest.HttpClientRequest,
   oneShot?: boolean,
   template?: string,
-): Effect.Effect<HttpClientResponse.HttpClientResponse, HttpClientError.HttpClientError> => {
+): Effect.Effect<HttpClientResponse.HttpClientResponse, E | HttpClientError.HttpClientError, R> => {
   const once = oneShot ?? request.body._tag === "Stream";
   const hop = (
     request: HttpClientRequest.HttpClientRequest,
     redirects: number,
-  ): Effect.Effect<HttpClientResponse.HttpClientResponse, HttpClientError.HttpClientError> => {
+  ): Effect.Effect<
+    HttpClientResponse.HttpClientResponse,
+    E | HttpClientError.HttpClientError,
+    R
+  > => {
     const shown = redirects === 0 ? template : undefined;
-    const redact = (error: HttpClientError.HttpClientError) => withoutCredentials(error, shown);
+    const redact = <Err>(error: Err): Err | HttpClientError.HttpClientError =>
+      HttpClientError.isHttpClientError(error) ? withoutCredentials(error, shown) : error;
     // Inside `suspend`: the retry layer runs this same effect again for each
     // attempt, and each attempt must record its own request.
     return Effect.suspend(() => {
