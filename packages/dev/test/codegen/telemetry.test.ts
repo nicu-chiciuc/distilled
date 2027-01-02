@@ -81,6 +81,29 @@ describe("applyTelemetryTraits", () => {
     expect(m.shapes["com.test#GetZoneRequest"].members.zoneId.traits[ATTRIBUTES_TRAIT]).toEqual([]);
   });
 
+  test("a patched rule that reads a sensitive value throws", () => {
+    const patched = (member: string, rule: object, target?: string) => {
+      const m = model();
+      m.shapes["com.test#Keys"] = { type: "list", member: { target: "com.test#Secret" } };
+      m.shapes["com.test#Auth"] = {
+        type: "structure",
+        members: { password: { target: "com.test#Secret" }, user: { target: "smithy.api#String" } },
+      };
+      const def = m.shapes["com.test#GetZoneRequest"].members[member];
+      if (target) def.target = target;
+      def.traits = { ...def.traits, [ATTRIBUTES_TRAIT]: [{ name: "x.v", ...rule }] };
+      return () => applyTelemetryTraits(m, "zones", options);
+    };
+    expect(patched("apiKey", {})).toThrow("x.v reads sensitive GetZoneRequest.apiKey");
+    expect(patched("secretRef", {})).toThrow("x.v reads sensitive GetZoneRequest.secretRef");
+    expect(patched("name", { field: "password" }, "com.test#Auth")).toThrow(
+      "x.v reads sensitive GetZoneRequest.name.password",
+    );
+    expect(patched("name", {}, "com.test#Keys")).toThrow("x.v reads sensitive GetZoneRequest.name");
+    expect(patched("name", { field: "user" }, "com.test#Auth")).not.toThrow();
+    expect(patched("name", { transform: "count" }, "com.test#Keys")).not.toThrow();
+  });
+
   test("a model without a service shape carries the service trait in metadata", () => {
     const m = model();
     delete m.shapes["com.test#Zones"];

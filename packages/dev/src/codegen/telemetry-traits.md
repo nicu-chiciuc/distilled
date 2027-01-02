@@ -156,7 +156,8 @@ Bedrock's `inferenceConfig`.
 
 A member whose value is absent or `null` records nothing. The defaults never
 put this trait on a sensitive member (`smithy.api#sensitive` on the member
-or its target), and a redacted value records nothing.
+or its target), and a redacted value records nothing. A patched rule that
+reads a sensitive value fails `pnpm generate`.
 
 ## Transforms
 

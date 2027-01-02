@@ -357,6 +357,21 @@ const local = (id: string): string => id.slice(id.indexOf("#") + 1);
 
 const SENSITIVE = "smithy.api#sensitive";
 
+/** Whether `rule` on a member records a value the model marks sensitive. */
+const readsSensitive = (shapes: Record<string, any>, member: any, rule: AttributeRule): boolean => {
+  const marked = (m: any): boolean =>
+    SENSITIVE in (m?.traits ?? {}) || SENSITIVE in (shapes[m?.target]?.traits ?? {});
+  let at = member;
+  for (const key of rule.field?.split(".") ?? []) {
+    if (marked(at)) return true;
+    at = shapes[at?.target]?.members?.[key];
+  }
+  if (marked(at)) return true;
+  if (rule.transform === "count" || rule.transform === "keys") return false;
+  const target = shapes[at?.target];
+  return marked(target?.member) || marked(target?.value);
+};
+
 /** Merge `defaults` under `existing`: fields already set win, attributes merge. */
 const fill = <T extends { readonly attributes?: Readonly<Record<string, Scalar>> }>(
   existing: Partial<T> | undefined,
@@ -372,7 +387,8 @@ const fill = <T extends { readonly attributes?: Readonly<Record<string, Scalar>>
 /**
  * Stamp the telemetry traits on one converted model. `resource` is the
  * model's file name; it names the service when the model has no service
- * shape and no `metadata.service`.
+ * shape and no `metadata.service`. A patched member rule that reads a
+ * sensitive value throws.
  */
 export const applyTelemetryTraits = (
   model: { shapes?: Record<string, any>; metadata?: Record<string, any> },
@@ -402,6 +418,16 @@ export const applyTelemetryTraits = (
     shapes[serviceId].traits = { ...shapes[serviceId].traits, [SERVICE_TRAIT]: serviceTrait };
   } else {
     model.metadata = { ...model.metadata, [SERVICE_TRAIT]: serviceTrait };
+  }
+
+  for (const [id, def] of Object.entries(shapes)) {
+    for (const [member, m] of Object.entries<any>(def?.members ?? {})) {
+      for (const rule of (m.traits?.[ATTRIBUTES_TRAIT] ?? []) as AttributeRule[]) {
+        if (!readsSensitive(shapes, m, rule)) continue;
+        const source = [local(id), member, rule.field].filter(Boolean).join(".");
+        throw new Error(`telemetry: ${rule.name} reads sensitive ${source}`);
+      }
+    }
   }
 
   for (const [id, def] of Object.entries(shapes)) {
