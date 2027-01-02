@@ -1,6 +1,6 @@
 # spec-mirror-rex
 
-A git mirror of the control API description of [Rex](https://www.superlogical.com/rex/docs/what-is-rex). Rex publishes no schema file: each server describes its own API. The mirror downloads the latest stable release, starts its server in a temporary directory, and commits what `/api/help`, `/llms.txt` and `block_creator.list` answer. `provenance.json` names the release and its API revision.
+A git mirror of the control API description of [Rex](https://www.superlogical.com/rex/docs/what-is-rex). Rex publishes no schema file: each server describes its own API. The mirror downloads the latest stable release, starts its server in a Docker container with no network, and commits what `/api/help`, `/llms.txt` and `block_creator.list` answer. `provenance.json` names the release and its API revision.
 
 The mirror is updated every 24 hours and is designed to be used as a stable git submodule.
 

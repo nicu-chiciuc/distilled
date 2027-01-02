@@ -4,13 +4,17 @@
  * ../specs/. Rex publishes no schema file: a running server describes itself.
  *
  * This downloads the release archive, checks its SHA-256, starts the server in
- * a temporary home directory, and reads from it:
+ * a Docker container, and reads from it:
  *   - `GET /api/help`, every method with its JSON Schemas
  *   - `GET /llms.txt`, the API reference, the only description of the events
  *     on the control connection
  *   - `block_creator.list`, the events of each block type
  *
- * Needs Linux on x64 or arm64, and `tar`.
+ * The release names its own archive and hash, and the mirror's job holds the
+ * key that files issues in alchemy-run/distilled. So the server runs in a
+ * container with no network, which sees only a temporary home directory.
+ *
+ * Needs Linux on x64 or arm64, `tar` and Docker.
  *
  * Usage:
  *   node fetch-specs.ts
@@ -24,12 +28,16 @@
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 
-const RELEASE_URL = "https://blob.superlogical.com/api/releases/rex/stable";
+const RELEASE_HOST = "https://blob.superlogical.com";
+const RELEASE_URL = `${RELEASE_HOST}/api/releases/rex/stable`;
+/** debian:bookworm-slim, for the glibc that `rex` links against. */
+const IMAGE = "debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c";
 const SPECS_DIR = "../specs";
 const TIMEOUT_MS = 120_000;
 
@@ -41,12 +49,11 @@ const download = async (url: string): Promise<Response> => {
   return response;
 };
 
-const run = (command: string, args: readonly string[], env?: NodeJS.ProcessEnv): string => {
+const run = (command: string, args: readonly string[]): string => {
   const result = spawnSync(command, args, {
     encoding: "utf8",
     timeout: TIMEOUT_MS,
     maxBuffer: 64 * 1024 * 1024,
-    ...(env === undefined ? {} : { env }),
   });
   if (result.error) throw result.error;
   if (result.status !== 0) {
@@ -82,6 +89,15 @@ async function main() {
   const artifact = release.artifacts?.find((item: Json) => item.filename === filename);
   if (artifact === undefined) throw new Error(`${RELEASE_URL} lists no ${filename}`);
 
+  if (
+    typeof artifact.downloadUrl !== "string" ||
+    !artifact.downloadUrl.startsWith(`${RELEASE_HOST}/`)
+  ) {
+    throw new Error(
+      `${filename} is at ${artifact.downloadUrl}, expected a link on ${RELEASE_HOST}`,
+    );
+  }
+
   const archive = Buffer.from(await (await download(artifact.downloadUrl)).arrayBuffer());
   const sha256 = createHash("sha256").update(archive).digest("hex");
   if (sha256 !== artifact.sha256) {
@@ -89,20 +105,49 @@ async function main() {
   }
 
   const home = mkdtempSync(join(tmpdir(), "rex-"));
-  const rex = join(home, "rex");
   const runtime = join(home, "run");
-  const env = { PATH: process.env.PATH, HOME: home, XDG_RUNTIME_DIR: runtime };
+  const container = `rex-spec-${process.pid}`;
+  const call = (method: string) =>
+    JSON.parse(run("docker", ["exec", container, "/rex/rex", "api", "call", method])) as Json;
   try {
     mkdirSync(runtime, { mode: 0o700 });
     writeFileSync(join(home, filename), archive);
     run("tar", ["xzf", join(home, filename), "-C", home, "rex"]);
-    run(rex, ["server", "start"], env);
+    run("docker", [
+      "run",
+      "--detach",
+      "--name",
+      container,
+      "--network=none",
+      "--cap-drop=ALL",
+      "--security-opt=no-new-privileges",
+      "--read-only",
+      `--user=${process.getuid!()}:${process.getgid!()}`,
+      `--volume=${home}:/rex`,
+      "--env=HOME=/rex",
+      "--env=XDG_RUNTIME_DIR=/rex/run",
+      IMAGE,
+      "/rex/rex",
+      "server",
+      "run",
+    ]);
     try {
       const socketPath = join(runtime, "rex", "server.sock");
+      const deadline = Date.now() + TIMEOUT_MS;
+      while (!existsSync(socketPath)) {
+        if (
+          Date.now() > deadline ||
+          run("docker", ["inspect", "--format={{.State.Running}}", container]).trim() !== "true"
+        ) {
+          const logs = spawnSync("docker", ["logs", container], { encoding: "utf8" });
+          throw new Error(`The Rex server did not start: ${logs.stdout}${logs.stderr}`);
+        }
+        await sleep(200);
+      }
       const help = JSON.parse(await getOverSocket(socketPath, "/api/help")) as Json;
       const llms = await getOverSocket(socketPath, "/llms.txt");
-      const creators = JSON.parse(run(rex, ["api", "call", "block_creator.list"], env)) as Json;
-      const version = JSON.parse(run(rex, ["api", "call", "server.version"], env)) as Json;
+      const creators = call("block_creator.list");
+      const version = call("server.version");
 
       if (!Array.isArray(help.methods) || help.methods.length === 0) {
         throw new Error("/api/help lists no methods");
@@ -128,7 +173,7 @@ async function main() {
         `Done! Rex ${rex_version}, API revision ${api_revision}, ${help.methods.length} methods`,
       );
     } finally {
-      run(rex, ["server", "stop"], env);
+      run("docker", ["rm", "--force", container]);
     }
   } finally {
     rmSync(home, { recursive: true, force: true });
