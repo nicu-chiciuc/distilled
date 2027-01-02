@@ -6220,6 +6220,7 @@ export type AbortMultipartUploadError =
   | NoSuchBucket
   | NotFound
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation aborts a multipart upload. After a multipart upload is aborted, no additional parts
@@ -6284,7 +6285,7 @@ export const abortMultipartUpload: API.OperationMethod<
   input: __S(2688, __c84, 0) as any as S.Schema<AbortMultipartUploadRequest>,
   output: __S(2689, __c84, 1) as any as S.Schema<AbortMultipartUploadOutput>,
   errors: [NoSuchUpload, RequestLimitExceeded, SlowDown, NoSuchBucket, NotFound],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "AbortMultipartUpload",
@@ -6292,7 +6293,11 @@ export const abortMultipartUpload: API.OperationMethod<
   span: { op: "AbortMultipartUpload", input: { UploadId: [{ name: "aws.s3.upload_id" }] } },
 }));
 
-export type CompleteMultipartUploadError = NoSuchUpload | InvalidAccessKeyId | CommonErrors;
+export type CompleteMultipartUploadError =
+  | NoSuchUpload
+  | InvalidAccessKeyId
+  | AccessDenied
+  | CommonErrors;
 /**
  * Completes a multipart upload by assembling previously uploaded parts.
  *
@@ -6415,7 +6420,7 @@ export const completeMultipartUpload: API.OperationMethod<
   input: __S(2755, __c86, 3) as any as S.Schema<CompleteMultipartUploadRequest>,
   output: __S(2756, __c86, 4) as any as S.Schema<CompleteMultipartUploadOutput>,
   errors: [NoSuchUpload],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CompleteMultipartUpload",
@@ -6433,6 +6438,7 @@ export type CopyObjectError =
   | NoSuchVersion
   | InvalidRequest
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Creates a copy of an object that is already stored in Amazon S3.
@@ -6613,7 +6619,7 @@ export const copyObject: API.OperationMethod<
     NoSuchVersion,
     InvalidRequest,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CopyObject",
@@ -6631,6 +6637,7 @@ export type CreateBucketError =
   | InvalidBucketName
   | InvalidLocationConstraint
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This action creates an Amazon S3 bucket. To create an Amazon S3 on Outposts bucket, see
@@ -6764,7 +6771,7 @@ export const createBucket: API.OperationMethod<
     InvalidBucketName,
     InvalidLocationConstraint,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBucket",
@@ -6772,7 +6779,10 @@ export const createBucket: API.OperationMethod<
   span: "CreateBucket",
 }));
 
-export type CreateBucketMetadataConfigurationError = InvalidAccessKeyId | CommonErrors;
+export type CreateBucketMetadataConfigurationError =
+  | InvalidAccessKeyId
+  | AccessDenied
+  | CommonErrors;
 /**
  * Creates an S3 Metadata V2 metadata configuration for a general purpose bucket. For more information, see
  * Accelerating
@@ -6850,7 +6860,7 @@ export const createBucketMetadataConfiguration: API.OperationMethod<
   input: __S(2916, __c91, 4) as any as S.Schema<CreateBucketMetadataConfigurationRequest>,
   output: __S(2917, __c91, 5) as any as S.Schema<CreateBucketMetadataConfigurationResponse>,
   errors: [],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBucketMetadataConfiguration",
@@ -6858,7 +6868,10 @@ export const createBucketMetadataConfiguration: API.OperationMethod<
   span: "CreateBucketMetadataConfiguration",
 }));
 
-export type CreateBucketMetadataTableConfigurationError = InvalidAccessKeyId | CommonErrors;
+export type CreateBucketMetadataTableConfigurationError =
+  | InvalidAccessKeyId
+  | AccessDenied
+  | CommonErrors;
 /**
  * We recommend that you create your S3 Metadata configurations by using the V2
  * CreateBucketMetadataConfiguration API operation. We no longer recommend using the V1
@@ -6916,7 +6929,7 @@ export const createBucketMetadataTableConfiguration: API.OperationMethod<
   input: __S(3010, __c94, 2) as any as S.Schema<CreateBucketMetadataTableConfigurationRequest>,
   output: __S(3011, __c94, 3) as any as S.Schema<CreateBucketMetadataTableConfigurationResponse>,
   errors: [],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateBucketMetadataTableConfiguration",
@@ -6930,6 +6943,7 @@ export type CreateMultipartUploadError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * End of support notice: As of October 1, 2025, Amazon S3 has discontinued support for Email Grantee Access Control Lists (ACLs). If you attempt to use an Email Grantee ACL in a request after October 1, 2025,
@@ -7120,7 +7134,7 @@ export const createMultipartUpload: API.OperationMethod<
   input: __S(3040, __c95, 0) as any as S.Schema<CreateMultipartUploadRequest>,
   output: __S(3041, __c95, 1) as any as S.Schema<CreateMultipartUploadOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateMultipartUpload",
@@ -7128,7 +7142,7 @@ export const createMultipartUpload: API.OperationMethod<
   span: "CreateMultipartUpload",
 }));
 
-export type CreateSessionError = NoSuchBucket | InvalidAccessKeyId | CommonErrors;
+export type CreateSessionError = NoSuchBucket | InvalidAccessKeyId | AccessDenied | CommonErrors;
 /**
  * Creates a session that establishes temporary security credentials to support fast authentication and
  * authorization for the Zonal endpoint API operations on directory buckets. For more information about Zonal endpoint API operations that
@@ -7233,7 +7247,7 @@ export const createSession: API.OperationMethod<
   input: __S(3072, __c96, 0) as any as S.Schema<CreateSessionRequest>,
   output: __S(3074, __c96, 2) as any as S.Schema<CreateSessionOutput>,
   errors: [NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "CreateSession",
@@ -7249,6 +7263,7 @@ export type DeleteBucketError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Deletes the S3 bucket. All objects (including all object versions and delete markers) in the bucket
@@ -7301,7 +7316,7 @@ export const deleteBucket: API.OperationMethod<
     NoSuchBucket,
     PermanentRedirect,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucket",
@@ -7314,6 +7329,7 @@ export type DeleteBucketAnalyticsConfigurationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -7348,7 +7364,7 @@ export const deleteBucketAnalyticsConfiguration: API.OperationMethod<
   input: __S(3136, __c98, 0) as any as S.Schema<DeleteBucketAnalyticsConfigurationRequest>,
   output: __S(3137, __c98, 1) as any as S.Schema<DeleteBucketAnalyticsConfigurationResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketAnalyticsConfiguration",
@@ -7361,6 +7377,7 @@ export type DeleteBucketCorsError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -7390,7 +7407,7 @@ export const deleteBucketCors: API.OperationMethod<
   input: __S(3168, __c99, 0) as any as S.Schema<DeleteBucketCorsRequest>,
   output: __S(3169, __c99, 1) as any as S.Schema<DeleteBucketCorsResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketCors",
@@ -7403,6 +7420,7 @@ export type DeleteBucketEncryptionError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This implementation of the DELETE action resets the default encryption for the bucket as server-side
@@ -7451,7 +7469,7 @@ export const deleteBucketEncryption: API.OperationMethod<
   input: __S(3200, __c100, 0) as any as S.Schema<DeleteBucketEncryptionRequest>,
   output: __S(3201, __c100, 1) as any as S.Schema<DeleteBucketEncryptionResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketEncryption",
@@ -7464,6 +7482,7 @@ export type DeleteBucketIntelligentTieringConfigurationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -7503,7 +7522,7 @@ export const deleteBucketIntelligentTieringConfiguration: API.OperationMethod<
     1,
   ) as any as S.Schema<DeleteBucketIntelligentTieringConfigurationResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketIntelligentTieringConfiguration",
@@ -7516,6 +7535,7 @@ export type DeleteBucketInventoryConfigurationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Deletes an S3 Inventory configuration (identified by the inventory ID) from the bucket.
@@ -7571,7 +7591,7 @@ export const deleteBucketInventoryConfiguration: API.OperationMethod<
   input: __S(3264, __c102, 0) as any as S.Schema<DeleteBucketInventoryConfigurationRequest>,
   output: __S(3265, __c102, 1) as any as S.Schema<DeleteBucketInventoryConfigurationResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketInventoryConfiguration",
@@ -7584,6 +7604,7 @@ export type DeleteBucketLifecycleError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Deletes the lifecycle configuration from the specified bucket. Amazon S3 removes all the lifecycle
@@ -7643,7 +7664,7 @@ export const deleteBucketLifecycle: API.OperationMethod<
   input: __S(3296, __c103, 0) as any as S.Schema<DeleteBucketLifecycleRequest>,
   output: __S(3297, __c103, 1) as any as S.Schema<DeleteBucketLifecycleResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketLifecycle",
@@ -7656,6 +7677,7 @@ export type DeleteBucketMetadataConfigurationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Deletes an S3 Metadata configuration from a general purpose bucket. For more information, see
@@ -7697,7 +7719,7 @@ export const deleteBucketMetadataConfiguration: API.OperationMethod<
   input: __S(3328, __c104, 0) as any as S.Schema<DeleteBucketMetadataConfigurationRequest>,
   output: __S(3329, __c104, 1) as any as S.Schema<DeleteBucketMetadataConfigurationResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketMetadataConfiguration",
@@ -7710,6 +7732,7 @@ export type DeleteBucketMetadataTableConfigurationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * We recommend that you delete your S3 Metadata configurations by using the V2
@@ -7757,7 +7780,7 @@ export const deleteBucketMetadataTableConfiguration: API.OperationMethod<
   input: __S(3360, __c105, 0) as any as S.Schema<DeleteBucketMetadataTableConfigurationRequest>,
   output: __S(3361, __c105, 1) as any as S.Schema<DeleteBucketMetadataTableConfigurationResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketMetadataTableConfiguration",
@@ -7770,6 +7793,7 @@ export type DeleteBucketMetricsConfigurationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Deletes a metrics configuration for the Amazon CloudWatch request metrics (specified by the metrics
@@ -7826,7 +7850,7 @@ export const deleteBucketMetricsConfiguration: API.OperationMethod<
   input: __S(3392, __c106, 0) as any as S.Schema<DeleteBucketMetricsConfigurationRequest>,
   output: __S(3393, __c106, 1) as any as S.Schema<DeleteBucketMetricsConfigurationResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketMetricsConfiguration",
@@ -7839,6 +7863,7 @@ export type DeleteBucketOwnershipControlsError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -7867,7 +7892,7 @@ export const deleteBucketOwnershipControls: API.OperationMethod<
   input: __S(3424, __c107, 0) as any as S.Schema<DeleteBucketOwnershipControlsRequest>,
   output: __S(3425, __c107, 1) as any as S.Schema<DeleteBucketOwnershipControlsResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketOwnershipControls",
@@ -7882,6 +7907,7 @@ export type DeleteBucketPolicyError =
   | PermanentRedirect
   | SignatureDoesNotMatch
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Deletes the policy of a specified bucket.
@@ -7941,7 +7967,7 @@ export const deleteBucketPolicy: API.OperationMethod<
   input: __S(3456, __c108, 0) as any as S.Schema<DeleteBucketPolicyRequest>,
   output: __S(3457, __c108, 1) as any as S.Schema<DeleteBucketPolicyResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect, SignatureDoesNotMatch],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketPolicy",
@@ -7954,6 +7980,7 @@ export type DeleteBucketReplicationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -7987,7 +8014,7 @@ export const deleteBucketReplication: API.OperationMethod<
   input: __S(3488, __c109, 0) as any as S.Schema<DeleteBucketReplicationRequest>,
   output: __S(3489, __c109, 1) as any as S.Schema<DeleteBucketReplicationResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketReplication",
@@ -8000,6 +8027,7 @@ export type DeleteBucketTaggingError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -8026,7 +8054,7 @@ export const deleteBucketTagging: API.OperationMethod<
   input: __S(3520, __c110, 0) as any as S.Schema<DeleteBucketTaggingRequest>,
   output: __S(3521, __c110, 1) as any as S.Schema<DeleteBucketTaggingResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketTagging",
@@ -8039,6 +8067,7 @@ export type DeleteBucketWebsiteError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -8073,7 +8102,7 @@ export const deleteBucketWebsite: API.OperationMethod<
   input: __S(3552, __c111, 0) as any as S.Schema<DeleteBucketWebsiteRequest>,
   output: __S(3553, __c111, 1) as any as S.Schema<DeleteBucketWebsiteResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteBucketWebsite",
@@ -8088,6 +8117,7 @@ export type DeleteObjectError =
   | NoSuchKey
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Removes an object from a bucket. The behavior depends on the bucket's versioning state:
@@ -8188,7 +8218,7 @@ export const deleteObject: API.OperationMethod<
   input: __S(3584, __c112, 0) as any as S.Schema<DeleteObjectRequest>,
   output: __S(3585, __c112, 1) as any as S.Schema<DeleteObjectOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, NoSuchKey, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteObject",
@@ -8200,6 +8230,7 @@ export type DeleteObjectAnnotationError =
   | NoSuchBucket
   | NoSuchKey
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Deletes a specific annotation from an Amazon S3 object. Use the `x-amz-object-if-match`
@@ -8234,7 +8265,7 @@ export const deleteObjectAnnotation: API.OperationMethod<
   input: __S(3616, __c113, 0) as any as S.Schema<DeleteObjectAnnotationRequest>,
   output: __S(3617, __c113, 1) as any as S.Schema<DeleteObjectAnnotationOutput>,
   errors: [NoSuchBucket, NoSuchKey],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteObjectAnnotation",
@@ -8248,6 +8279,7 @@ export type DeleteObjectsError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation enables you to delete multiple objects from a bucket using a single HTTP request. If
@@ -8350,7 +8382,7 @@ export const deleteObjects: API.OperationMethod<
   input: __S(3651, __c114, 3) as any as S.Schema<DeleteObjectsRequest>,
   output: __S(3656, __c114, 8) as any as S.Schema<DeleteObjectsOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteObjects",
@@ -8366,6 +8398,7 @@ export type DeleteObjectTaggingError =
   | NoSuchVersion
   | MethodNotAllowed
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -8404,7 +8437,7 @@ export const deleteObjectTagging: API.OperationMethod<
     NoSuchVersion,
     MethodNotAllowed,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeleteObjectTagging",
@@ -8417,6 +8450,7 @@ export type DeletePublicAccessBlockError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -8450,7 +8484,7 @@ export const deletePublicAccessBlock: API.OperationMethod<
   input: __S(3712, __c116, 0) as any as S.Schema<DeletePublicAccessBlockRequest>,
   output: __S(3713, __c116, 1) as any as S.Schema<DeletePublicAccessBlockResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "DeletePublicAccessBlock",
@@ -8463,6 +8497,7 @@ export type GetBucketAbacError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Returns the attribute-based access control (ABAC) property of the general purpose bucket. If ABAC is enabled on your bucket, you can use tags on the bucket for access control. For more information, see Enabling ABAC in general purpose buckets.
@@ -8476,7 +8511,7 @@ export const getBucketAbac: API.OperationMethod<
   input: __S(3744, __c117, 0) as any as S.Schema<GetBucketAbacRequest>,
   output: __S(3745, __c117, 1) as any as S.Schema<GetBucketAbacOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketAbac",
@@ -8490,6 +8525,7 @@ export type GetBucketAccelerateConfigurationError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -8529,7 +8565,7 @@ export const getBucketAccelerateConfiguration: API.OperationMethod<
   input: __S(3808, __c119, 0) as any as S.Schema<GetBucketAccelerateConfigurationRequest>,
   output: __S(3809, __c119, 1) as any as S.Schema<GetBucketAccelerateConfigurationOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketAccelerateConfiguration",
@@ -8543,6 +8579,7 @@ export type GetBucketAclError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -8580,7 +8617,7 @@ export const getBucketAcl: API.OperationMethod<
   input: __S(3840, __c120, 0) as any as S.Schema<GetBucketAclRequest>,
   output: __S(3841, __c120, 1) as any as S.Schema<GetBucketAclOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketAcl",
@@ -8594,6 +8631,7 @@ export type GetBucketAnalyticsConfigurationError =
   | NoSuchBucket
   | NoSuchConfiguration
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -8628,7 +8666,7 @@ export const getBucketAnalyticsConfiguration: API.OperationMethod<
   input: __S(3968, __c124, 0) as any as S.Schema<GetBucketAnalyticsConfigurationRequest>,
   output: __S(3969, __c124, 1) as any as S.Schema<GetBucketAnalyticsConfigurationOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, NoSuchConfiguration],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketAnalyticsConfiguration",
@@ -8643,6 +8681,7 @@ export type GetBucketCorsError =
   | NoSuchCORSConfiguration
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -8685,7 +8724,7 @@ export const getBucketCors: API.OperationMethod<
     NoSuchCORSConfiguration,
     PermanentRedirect,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketCors",
@@ -8693,7 +8732,7 @@ export const getBucketCors: API.OperationMethod<
   span: "GetBucketCors",
 }));
 
-export type GetBucketDefaultStorageClassError = InvalidAccessKeyId | CommonErrors;
+export type GetBucketDefaultStorageClassError = InvalidAccessKeyId | AccessDenied | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
  *
@@ -8720,7 +8759,7 @@ export const getBucketDefaultStorageClass: API.OperationMethod<
   input: __S(4096, __c128, 0) as any as S.Schema<GetBucketDefaultStorageClassRequest>,
   output: __S(4097, __c128, 1) as any as S.Schema<GetBucketDefaultStorageClassOutput>,
   errors: [],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketDefaultStorageClass",
@@ -8735,6 +8774,7 @@ export type GetBucketEncryptionError =
   | ParseError
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Returns the default encryption configuration for an Amazon S3 bucket. By default, all buckets have a
@@ -8783,7 +8823,7 @@ export const getBucketEncryption: API.OperationMethod<
   input: __S(4160, __c130, 0) as any as S.Schema<GetBucketEncryptionRequest>,
   output: __S(4161, __c130, 1) as any as S.Schema<GetBucketEncryptionOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, ParseError, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketEncryption",
@@ -8797,6 +8837,7 @@ export type GetBucketIntelligentTieringConfigurationError =
   | NoSuchBucket
   | NoSuchConfiguration
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -8828,7 +8869,7 @@ export const getBucketIntelligentTieringConfiguration: API.OperationMethod<
   input: __S(4224, __c132, 0) as any as S.Schema<GetBucketIntelligentTieringConfigurationRequest>,
   output: __S(4225, __c132, 1) as any as S.Schema<GetBucketIntelligentTieringConfigurationOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, NoSuchConfiguration],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketIntelligentTieringConfiguration",
@@ -8842,6 +8883,7 @@ export type GetBucketInventoryConfigurationError =
   | NoSuchBucket
   | NoSuchConfiguration
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Returns an S3 Inventory configuration (identified by the inventory configuration ID) from the
@@ -8895,7 +8937,7 @@ export const getBucketInventoryConfiguration: API.OperationMethod<
   input: __S(4288, __c134, 0) as any as S.Schema<GetBucketInventoryConfigurationRequest>,
   output: __S(4289, __c134, 1) as any as S.Schema<GetBucketInventoryConfigurationOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, NoSuchConfiguration],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketInventoryConfiguration",
@@ -8910,6 +8952,7 @@ export type GetBucketLifecycleConfigurationError =
   | NoSuchLifecycleConfiguration
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Returns the lifecycle configuration information set on the bucket. For information about lifecycle
@@ -8990,7 +9033,7 @@ export const getBucketLifecycleConfiguration: API.OperationMethod<
     NoSuchLifecycleConfiguration,
     PermanentRedirect,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketLifecycleConfiguration",
@@ -9003,6 +9046,7 @@ export type GetBucketLocationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Using the `GetBucketLocation` operation is no longer a best practice. To return the
@@ -9048,7 +9092,7 @@ export const getBucketLocation: API.OperationMethod<
   input: __S(4416, __c138, 0) as any as S.Schema<GetBucketLocationRequest>,
   output: __S(4417, __c138, 1) as any as S.Schema<GetBucketLocationOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketLocation",
@@ -9062,6 +9106,7 @@ export type GetBucketLoggingError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -9086,7 +9131,7 @@ export const getBucketLogging: API.OperationMethod<
   input: __S(4448, __c139, 0) as any as S.Schema<GetBucketLoggingRequest>,
   output: __S(4449, __c139, 1) as any as S.Schema<GetBucketLoggingOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketLogging",
@@ -9099,6 +9144,7 @@ export type GetBucketMetadataConfigurationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Retrieves the S3 Metadata configuration for a general purpose bucket. For more information, see
@@ -9139,7 +9185,7 @@ export const getBucketMetadataConfiguration: API.OperationMethod<
   input: __S(4512, __c141, 0) as any as S.Schema<GetBucketMetadataConfigurationRequest>,
   output: __S(4519, __c141, 7) as any as S.Schema<GetBucketMetadataConfigurationOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketMetadataConfiguration",
@@ -9152,6 +9198,7 @@ export type GetBucketMetadataTableConfigurationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * We recommend that you retrieve your S3 Metadata configurations by using the V2
@@ -9198,7 +9245,7 @@ export const getBucketMetadataTableConfiguration: API.OperationMethod<
   input: __S(4576, __c143, 0) as any as S.Schema<GetBucketMetadataTableConfigurationRequest>,
   output: __S(4580, __c143, 4) as any as S.Schema<GetBucketMetadataTableConfigurationOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketMetadataTableConfiguration",
@@ -9212,6 +9259,7 @@ export type GetBucketMetricsConfigurationError =
   | NoSuchBucket
   | NoSuchConfiguration
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Gets a metrics configuration (specified by the metrics configuration ID) from the bucket. Note that
@@ -9269,7 +9317,7 @@ export const getBucketMetricsConfiguration: API.OperationMethod<
   input: __S(4608, __c144, 0) as any as S.Schema<GetBucketMetricsConfigurationRequest>,
   output: __S(4609, __c144, 1) as any as S.Schema<GetBucketMetricsConfigurationOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, NoSuchConfiguration],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketMetricsConfiguration",
@@ -9282,6 +9330,7 @@ export type GetBucketNotificationConfigurationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -9321,7 +9370,7 @@ export const getBucketNotificationConfiguration: API.OperationMethod<
   input: __S(4672, __c146, 0) as any as S.Schema<GetBucketNotificationConfigurationRequest>,
   output: __S(4716, __c147, 12) as any as S.Schema<NotificationConfiguration>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketNotificationConfiguration",
@@ -9335,6 +9384,7 @@ export type GetBucketOwnershipControlsError =
   | NoSuchBucket
   | OwnershipControlsNotFoundError
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -9373,7 +9423,7 @@ export const getBucketOwnershipControls: API.OperationMethod<
   input: __S(4736, __c148, 0) as any as S.Schema<GetBucketOwnershipControlsRequest>,
   output: __S(4737, __c148, 1) as any as S.Schema<GetBucketOwnershipControlsOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, OwnershipControlsNotFoundError],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketOwnershipControls",
@@ -9389,6 +9439,7 @@ export type GetBucketPolicyError =
   | PermanentRedirect
   | SignatureDoesNotMatch
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Returns the policy of a specified bucket.
@@ -9461,7 +9512,7 @@ export const getBucketPolicy: API.OperationMethod<
     PermanentRedirect,
     SignatureDoesNotMatch,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketPolicy",
@@ -9475,6 +9526,7 @@ export type GetBucketPolicyStatusError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -9507,7 +9559,7 @@ export const getBucketPolicyStatus: API.OperationMethod<
   input: __S(4832, __c151, 0) as any as S.Schema<GetBucketPolicyStatusRequest>,
   output: __S(4834, __c151, 2) as any as S.Schema<GetBucketPolicyStatusOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketPolicyStatus",
@@ -9521,6 +9573,7 @@ export type GetBucketReplicationError =
   | NoSuchBucket
   | ReplicationConfigurationNotFoundError
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -9561,7 +9614,7 @@ export const getBucketReplication: API.OperationMethod<
   input: __S(0, __c0, 0) as any as S.Schema<GetBucketReplicationRequest>,
   output: __S(1, __c0, 1) as any as S.Schema<GetBucketReplicationOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, ReplicationConfigurationNotFoundError],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketReplication",
@@ -9575,6 +9628,7 @@ export type GetBucketRequestPaymentError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -9597,7 +9651,7 @@ export const getBucketRequestPayment: API.OperationMethod<
   input: __S(64, __c2, 0) as any as S.Schema<GetBucketRequestPaymentRequest>,
   output: __S(65, __c2, 1) as any as S.Schema<GetBucketRequestPaymentOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketRequestPayment",
@@ -9612,6 +9666,7 @@ export type GetBucketTaggingError =
   | NoSuchTagSet
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -9644,7 +9699,7 @@ export const getBucketTagging: API.OperationMethod<
   input: __S(96, __c3, 0) as any as S.Schema<GetBucketTaggingRequest>,
   output: __S(97, __c3, 1) as any as S.Schema<GetBucketTaggingOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, NoSuchTagSet, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketTagging",
@@ -9658,6 +9713,7 @@ export type GetBucketVersioningError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -9689,7 +9745,7 @@ export const getBucketVersioning: API.OperationMethod<
   input: __S(128, __c4, 0) as any as S.Schema<GetBucketVersioningRequest>,
   output: __S(129, __c4, 1) as any as S.Schema<GetBucketVersioningOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketVersioning",
@@ -9704,6 +9760,7 @@ export type GetBucketWebsiteError =
   | NoSuchWebsiteConfiguration
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -9739,7 +9796,7 @@ export const getBucketWebsite: API.OperationMethod<
     NoSuchWebsiteConfiguration,
     PermanentRedirect,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetBucketWebsite",
@@ -9757,6 +9814,7 @@ export type GetObjectError =
   | NoSuchVersion
   | MethodNotAllowed
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Retrieves an object from Amazon S3.
@@ -9908,7 +9966,7 @@ export const getObject: API.OperationMethod<
     NoSuchVersion,
     MethodNotAllowed,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetObject",
@@ -9923,6 +9981,7 @@ export type GetObjectAclError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -9963,7 +10022,7 @@ export const getObjectAcl: API.OperationMethod<
   input: __S(256, __c8, 0) as any as S.Schema<GetObjectAclRequest>,
   output: __S(257, __c8, 1) as any as S.Schema<GetObjectAclOutput>,
   errors: [NoSuchKey, RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetObjectAcl",
@@ -9976,6 +10035,7 @@ export type GetObjectAnnotationError =
   | NoSuchBucket
   | NoSuchKey
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Retrieves an annotation from an Amazon S3 object. To use this operation, you must have the
@@ -10005,7 +10065,7 @@ export const getObjectAnnotation: API.OperationMethod<
   input: __S(288, __c9, 0) as any as S.Schema<GetObjectAnnotationRequest>,
   output: __S(289, __c9, 1) as any as S.Schema<GetObjectAnnotationOutput>,
   errors: [NoSuchAnnotation, NoSuchBucket, NoSuchKey],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetObjectAnnotation",
@@ -10018,6 +10078,7 @@ export type GetObjectAttributesError =
   | NoSuchVersion
   | MethodNotAllowed
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Retrieves all of the metadata from an object without returning the object itself. This operation is
@@ -10168,7 +10229,7 @@ export const getObjectAttributes: API.OperationMethod<
   input: __S(321, __c10, 1) as any as S.Schema<GetObjectAttributesRequest>,
   output: __S(326, __c10, 6) as any as S.Schema<GetObjectAttributesOutput>,
   errors: [NoSuchKey, NoSuchVersion, MethodNotAllowed],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetObjectAttributes",
@@ -10184,6 +10245,7 @@ export type GetObjectLegalHoldError =
   | NoSuchVersion
   | MethodNotAllowed
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -10214,7 +10276,7 @@ export const getObjectLegalHold: API.OperationMethod<
     NoSuchVersion,
     MethodNotAllowed,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetObjectLegalHold",
@@ -10229,6 +10291,7 @@ export type GetObjectLockConfigurationError =
   | ObjectLockConfigurationNotFoundError
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -10258,7 +10321,7 @@ export const getObjectLockConfiguration: API.OperationMethod<
     ObjectLockConfigurationNotFoundError,
     PermanentRedirect,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetObjectLockConfiguration",
@@ -10274,6 +10337,7 @@ export type GetObjectRetentionError =
   | NoSuchVersion
   | MethodNotAllowed
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -10304,7 +10368,7 @@ export const getObjectRetention: API.OperationMethod<
     NoSuchVersion,
     MethodNotAllowed,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetObjectRetention",
@@ -10321,6 +10385,7 @@ export type GetObjectTaggingError =
   | NoSuchVersion
   | MethodNotAllowed
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -10365,7 +10430,7 @@ export const getObjectTagging: API.OperationMethod<
     NoSuchVersion,
     MethodNotAllowed,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetObjectTagging",
@@ -10373,7 +10438,7 @@ export const getObjectTagging: API.OperationMethod<
   span: "GetObjectTagging",
 }));
 
-export type GetObjectTorrentError = InvalidAccessKeyId | CommonErrors;
+export type GetObjectTorrentError = InvalidAccessKeyId | AccessDenied | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
  *
@@ -10402,7 +10467,7 @@ export const getObjectTorrent: API.OperationMethod<
   input: __S(608, __c19, 0) as any as S.Schema<GetObjectTorrentRequest>,
   output: __S(609, __c19, 1) as any as S.Schema<GetObjectTorrentOutput>,
   errors: [],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetObjectTorrent",
@@ -10416,6 +10481,7 @@ export type GetPartError =
   | NoSuchPart
   | NoSuchUpload
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Retrieves a single part of an in-progress or completed multipart upload.
@@ -10503,7 +10569,7 @@ export const getPart: API.OperationMethod<
   input: __S(640, __c20, 0) as any as S.Schema<GetPartRequest>,
   output: __S(641, __c20, 1) as any as S.Schema<GetPartOutput>,
   errors: [InvalidObjectState, NoSuchBucket, NoSuchPart, NoSuchUpload],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPart",
@@ -10524,6 +10590,7 @@ export type GetPublicAccessBlockError =
   | NoSuchPublicAccessBlockConfiguration
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -10573,7 +10640,7 @@ export const getPublicAccessBlock: API.OperationMethod<
     NoSuchPublicAccessBlockConfiguration,
     PermanentRedirect,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "GetPublicAccessBlock",
@@ -10588,6 +10655,7 @@ export type HeadBucketError =
   | ParseError
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * You can use this operation to determine if a bucket exists and if you have permission to access it.
@@ -10661,7 +10729,7 @@ export const headBucket: API.OperationMethod<
   input: __S(736, __c23, 0) as any as S.Schema<HeadBucketRequest>,
   output: __S(737, __c23, 1) as any as S.Schema<HeadBucketOutput>,
   errors: [NotFound, RequestLimitExceeded, SlowDown, ParseError, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "HeadBucket",
@@ -10677,6 +10745,7 @@ export type HeadObjectError =
   | NoSuchBucket
   | MethodNotAllowed
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * The `HEAD` operation retrieves metadata from an object without returning the object
@@ -10795,7 +10864,7 @@ export const headObject: API.OperationMethod<
   input: __S(768, __c24, 0) as any as S.Schema<HeadObjectRequest>,
   output: __S(769, __c24, 1) as any as S.Schema<HeadObjectOutput>,
   errors: [NotFound, RequestLimitExceeded, SlowDown, ParseError, NoSuchBucket, MethodNotAllowed],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "HeadObject",
@@ -10808,6 +10877,7 @@ export type ListBucketAnalyticsConfigurationsError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -10850,7 +10920,7 @@ export const listBucketAnalyticsConfigurations: API.OperationMethod<
   input: __S(800, __c25, 0) as any as S.Schema<ListBucketAnalyticsConfigurationsRequest>,
   output: __S(802, __c25, 2) as any as S.Schema<ListBucketAnalyticsConfigurationsOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBucketAnalyticsConfigurations",
@@ -10863,6 +10933,7 @@ export type ListBucketIntelligentTieringConfigurationsError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -10894,7 +10965,7 @@ export const listBucketIntelligentTieringConfigurations: API.OperationMethod<
   input: __S(832, __c26, 0) as any as S.Schema<ListBucketIntelligentTieringConfigurationsRequest>,
   output: __S(834, __c26, 2) as any as S.Schema<ListBucketIntelligentTieringConfigurationsOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBucketIntelligentTieringConfigurations",
@@ -10907,6 +10978,7 @@ export type ListBucketInventoryConfigurationsError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Returns a list of S3 Inventory configurations for the bucket. You can have up to 1,000 inventory
@@ -10967,7 +11039,7 @@ export const listBucketInventoryConfigurations: API.OperationMethod<
   input: __S(864, __c27, 0) as any as S.Schema<ListBucketInventoryConfigurationsRequest>,
   output: __S(866, __c27, 2) as any as S.Schema<ListBucketInventoryConfigurationsOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBucketInventoryConfigurations",
@@ -10980,6 +11052,7 @@ export type ListBucketMetricsConfigurationsError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Lists the metrics configurations for the bucket. The metrics configurations are only for the request
@@ -11042,7 +11115,7 @@ export const listBucketMetricsConfigurations: API.OperationMethod<
   input: __S(896, __c28, 0) as any as S.Schema<ListBucketMetricsConfigurationsRequest>,
   output: __S(898, __c28, 2) as any as S.Schema<ListBucketMetricsConfigurationsOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBucketMetricsConfigurations",
@@ -11055,6 +11128,7 @@ export type ListBucketsError =
   | SlowDown
   | RequestError
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -11084,7 +11158,7 @@ export const listBuckets: API.PaginatedOperationMethod<
   input: __S(928, __c29, 0) as any as S.Schema<ListBucketsRequest>,
   output: __S(929, __c29, 1) as any as S.Schema<ListBucketsOutput>,
   errors: [RequestLimitExceeded, SlowDown, RequestError],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListBuckets",
@@ -11098,7 +11172,7 @@ export const listBuckets: API.PaginatedOperationMethod<
   span: "ListBuckets",
 })) as any;
 
-export type ListDirectoryBucketsError = InvalidAccessKeyId | CommonErrors;
+export type ListDirectoryBucketsError = InvalidAccessKeyId | AccessDenied | CommonErrors;
 /**
  * Returns a list of all Amazon S3 directory buckets owned by the authenticated sender of the request. For
  * more information about directory buckets, see Directory buckets in the
@@ -11136,7 +11210,7 @@ export const listDirectoryBuckets: API.PaginatedOperationMethod<
   input: __S(992, __c31, 0) as any as S.Schema<ListDirectoryBucketsRequest>,
   output: __S(993, __c31, 1) as any as S.Schema<ListDirectoryBucketsOutput>,
   errors: [],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListDirectoryBuckets",
@@ -11156,6 +11230,7 @@ export type ListMultipartUploadsError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation lists in-progress multipart uploads in a bucket. An in-progress multipart upload is a
@@ -11253,7 +11328,7 @@ export const listMultipartUploads: API.OperationMethod<
   input: __S(1024, __c32, 0) as any as S.Schema<ListMultipartUploadsRequest>,
   output: __S(1027, __c32, 3) as any as S.Schema<ListMultipartUploadsOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListMultipartUploads",
@@ -11266,6 +11341,7 @@ export type ListObjectAnnotationsError =
   | NoSuchBucket
   | NoSuchKey
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Lists the annotations attached to an Amazon S3 object. Results are paginated, with a maximum of
@@ -11296,7 +11372,7 @@ export const listObjectAnnotations: API.PaginatedOperationMethod<
   input: __S(1120, __c35, 0) as any as S.Schema<ListObjectAnnotationsRequest>,
   output: __S(1123, __c35, 3) as any as S.Schema<ListObjectAnnotationsOutput>,
   errors: [InvalidPrefix, NoSuchBucket, NoSuchKey],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListObjectAnnotations",
@@ -11316,6 +11392,7 @@ export type ListObjectsError =
   | SlowDown
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -11352,7 +11429,7 @@ export const listObjects: API.OperationMethod<
   input: __S(1184, __c37, 0) as any as S.Schema<ListObjectsRequest>,
   output: __S(1185, __c37, 1) as any as S.Schema<ListObjectsOutput>,
   errors: [NoSuchBucket, RequestLimitExceeded, SlowDown, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListObjects",
@@ -11366,6 +11443,7 @@ export type ListObjectsV2Error =
   | SlowDown
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Returns some or all (up to 1,000) of the objects in a bucket with each request. You can use the
@@ -11443,7 +11521,7 @@ export const listObjectsV2: API.PaginatedOperationMethod<
   input: __S(1280, __c40, 0) as any as S.Schema<ListObjectsV2Request>,
   output: __S(1281, __c40, 1) as any as S.Schema<ListObjectsV2Output>,
   errors: [NoSuchBucket, RequestLimitExceeded, SlowDown, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListObjectsV2",
@@ -11462,6 +11540,7 @@ export type ListObjectVersionsError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -11498,7 +11577,7 @@ export const listObjectVersions: API.OperationMethod<
   input: __S(1312, __c41, 0) as any as S.Schema<ListObjectVersionsRequest>,
   output: __S(1317, __c41, 5) as any as S.Schema<ListObjectVersionsOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListObjectVersions",
@@ -11512,6 +11591,7 @@ export type ListPartsError =
   | NoSuchBucket
   | NoSuchUpload
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Lists the parts that have been uploaded for a specific multipart upload.
@@ -11585,7 +11665,7 @@ export const listParts: API.PaginatedOperationMethod<
   input: __S(1344, __c42, 0) as any as S.Schema<ListPartsRequest>,
   output: __S(1347, __c42, 3) as any as S.Schema<ListPartsOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, NoSuchUpload],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "ListParts",
@@ -11599,7 +11679,7 @@ export const listParts: API.PaginatedOperationMethod<
   span: { op: "ListParts", input: { UploadId: [{ name: "aws.s3.upload_id" }] } },
 })) as any;
 
-export type PutBucketAbacError = InvalidAccessKeyId | CommonErrors;
+export type PutBucketAbacError = InvalidAccessKeyId | AccessDenied | CommonErrors;
 /**
  * Sets the attribute-based access control (ABAC) property of the general purpose bucket. You must have `s3:PutBucketABAC` permission to perform this action. When you enable ABAC, you can use tags for access control on your buckets. Additionally, when ABAC is enabled, you must use the TagResource and UntagResource actions to manage tags on your buckets. You can nolonger use the PutBucketTagging and DeleteBucketTagging actions to tag your bucket. For more information, see Enabling ABAC in general purpose buckets.
  */
@@ -11612,7 +11692,7 @@ export const putBucketAbac: API.OperationMethod<
   input: __S(1376, __c43, 0) as any as S.Schema<PutBucketAbacRequest>,
   output: __S(1377, __c43, 1) as any as S.Schema<PutBucketAbacResponse>,
   errors: [],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketAbac",
@@ -11626,6 +11706,7 @@ export type PutBucketAccelerateConfigurationError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -11672,7 +11753,7 @@ export const putBucketAccelerateConfiguration: API.OperationMethod<
   input: __S(1409, __c44, 1) as any as S.Schema<PutBucketAccelerateConfigurationRequest>,
   output: __S(1410, __c44, 2) as any as S.Schema<PutBucketAccelerateConfigurationResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketAccelerateConfiguration",
@@ -11686,6 +11767,7 @@ export type PutBucketAclError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * End of support notice: As of October 1, 2025, Amazon S3 has discontinued support for Email Grantee Access Control Lists (ACLs). If you attempt to use an Email Grantee ACL in a request after October 1, 2025,
@@ -11841,7 +11923,7 @@ export const putBucketAcl: API.OperationMethod<
   input: __S(1440, __c45, 0) as any as S.Schema<PutBucketAclRequest>,
   output: __S(1441, __c45, 1) as any as S.Schema<PutBucketAclResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketAcl",
@@ -11849,7 +11931,7 @@ export const putBucketAcl: API.OperationMethod<
   span: "PutBucketAcl",
 }));
 
-export type PutBucketAnalyticsConfigurationError = InvalidAccessKeyId | CommonErrors;
+export type PutBucketAnalyticsConfigurationError = InvalidAccessKeyId | AccessDenied | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
  *
@@ -11922,7 +12004,7 @@ export const putBucketAnalyticsConfiguration: API.OperationMethod<
   input: __S(1504, __c47, 0) as any as S.Schema<PutBucketAnalyticsConfigurationRequest>,
   output: __S(1505, __c47, 1) as any as S.Schema<PutBucketAnalyticsConfigurationResponse>,
   errors: [],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketAnalyticsConfiguration",
@@ -11936,6 +12018,7 @@ export type PutBucketCorsError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -11992,7 +12075,7 @@ export const putBucketCors: API.OperationMethod<
   input: __S(1537, __c48, 1) as any as S.Schema<PutBucketCorsRequest>,
   output: __S(1538, __c48, 2) as any as S.Schema<PutBucketCorsResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketCors",
@@ -12000,7 +12083,7 @@ export const putBucketCors: API.OperationMethod<
   span: "PutBucketCors",
 }));
 
-export type PutBucketDefaultStorageClassError = InvalidAccessKeyId | CommonErrors;
+export type PutBucketDefaultStorageClassError = InvalidAccessKeyId | AccessDenied | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
  *
@@ -12029,7 +12112,7 @@ export const putBucketDefaultStorageClass: API.OperationMethod<
   input: __S(1568, __c49, 0) as any as S.Schema<PutBucketDefaultStorageClassRequest>,
   output: __S(1569, __c49, 1) as any as S.Schema<PutBucketDefaultStorageClassResponse>,
   errors: [],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketDefaultStorageClass",
@@ -12043,6 +12126,7 @@ export type PutBucketEncryptionError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation configures default encryption and Amazon S3 Bucket Keys for an existing bucket. You can also block encryption types using this operation.
@@ -12138,7 +12222,7 @@ export const putBucketEncryption: API.OperationMethod<
   input: __S(1600, __c50, 0) as any as S.Schema<PutBucketEncryptionRequest>,
   output: __S(1601, __c50, 1) as any as S.Schema<PutBucketEncryptionResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketEncryption",
@@ -12151,6 +12235,7 @@ export type PutBucketIntelligentTieringConfigurationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -12208,7 +12293,7 @@ export const putBucketIntelligentTieringConfiguration: API.OperationMethod<
   input: __S(1632, __c51, 0) as any as S.Schema<PutBucketIntelligentTieringConfigurationRequest>,
   output: __S(1633, __c51, 1) as any as S.Schema<PutBucketIntelligentTieringConfigurationResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketIntelligentTieringConfiguration",
@@ -12221,6 +12306,7 @@ export type PutBucketInventoryConfigurationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This implementation of the `PUT` action adds an S3 Inventory configuration (identified by
@@ -12321,7 +12407,7 @@ export const putBucketInventoryConfiguration: API.OperationMethod<
   input: __S(1664, __c52, 0) as any as S.Schema<PutBucketInventoryConfigurationRequest>,
   output: __S(1665, __c52, 1) as any as S.Schema<PutBucketInventoryConfigurationResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketInventoryConfiguration",
@@ -12337,6 +12423,7 @@ export type PutBucketLifecycleConfigurationError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Creates a new lifecycle configuration for the bucket or replaces an existing lifecycle
@@ -12450,7 +12537,7 @@ export const putBucketLifecycleConfiguration: API.OperationMethod<
     NoSuchBucket,
     PermanentRedirect,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketLifecycleConfiguration",
@@ -12464,6 +12551,7 @@ export type PutBucketLoggingError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * End of support notice: As of October 1, 2025, Amazon S3 has discontinued support for Email Grantee Access Control Lists (ACLs). If you attempt to use an Email Grantee ACL in a request after October 1, 2025,
@@ -12542,7 +12630,7 @@ export const putBucketLogging: API.OperationMethod<
   input: __S(1729, __c54, 1) as any as S.Schema<PutBucketLoggingRequest>,
   output: __S(1730, __c54, 2) as any as S.Schema<PutBucketLoggingResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketLogging",
@@ -12555,6 +12643,7 @@ export type PutBucketMetricsConfigurationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Sets a metrics configuration (specified by the metrics configuration ID) for the bucket. You can
@@ -12620,7 +12709,7 @@ export const putBucketMetricsConfiguration: API.OperationMethod<
   input: __S(1760, __c55, 0) as any as S.Schema<PutBucketMetricsConfigurationRequest>,
   output: __S(1761, __c55, 1) as any as S.Schema<PutBucketMetricsConfigurationResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketMetricsConfiguration",
@@ -12633,6 +12722,7 @@ export type PutBucketNotificationConfigurationError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -12696,7 +12786,7 @@ export const putBucketNotificationConfiguration: API.OperationMethod<
   input: __S(1792, __c56, 0) as any as S.Schema<PutBucketNotificationConfigurationRequest>,
   output: __S(1793, __c56, 1) as any as S.Schema<PutBucketNotificationConfigurationResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketNotificationConfiguration",
@@ -12709,6 +12799,7 @@ export type PutBucketOwnershipControlsError =
   | SlowDown
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -12736,7 +12827,7 @@ export const putBucketOwnershipControls: API.OperationMethod<
   input: __S(1824, __c57, 0) as any as S.Schema<PutBucketOwnershipControlsRequest>,
   output: __S(1825, __c57, 1) as any as S.Schema<PutBucketOwnershipControlsResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketOwnershipControls",
@@ -12825,7 +12916,6 @@ export const putBucketPolicy: API.OperationMethod<
   errors: [
     RequestLimitExceeded,
     SlowDown,
-    AccessDenied,
     InvalidBucketName,
     InvalidDigest,
     InvalidRequest,
@@ -12834,7 +12924,7 @@ export const putBucketPolicy: API.OperationMethod<
     PermanentRedirect,
     SignatureDoesNotMatch,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketPolicy",
@@ -12848,6 +12938,7 @@ export type PutBucketReplicationError =
   | InvalidRequest
   | NoSuchBucket
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -12919,7 +13010,7 @@ export const putBucketReplication: API.OperationMethod<
   input: __S(1888, __c59, 0) as any as S.Schema<PutBucketReplicationRequest>,
   output: __S(1889, __c59, 1) as any as S.Schema<PutBucketReplicationResponse>,
   errors: [RequestLimitExceeded, SlowDown, InvalidRequest, NoSuchBucket],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketReplication",
@@ -12933,6 +13024,7 @@ export type PutBucketRequestPaymentError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -12959,7 +13051,7 @@ export const putBucketRequestPayment: API.OperationMethod<
   input: __S(1921, __c60, 1) as any as S.Schema<PutBucketRequestPaymentRequest>,
   output: __S(1922, __c60, 2) as any as S.Schema<PutBucketRequestPaymentResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketRequestPayment",
@@ -12973,6 +13065,7 @@ export type PutBucketTaggingError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -13025,7 +13118,7 @@ export const putBucketTagging: API.OperationMethod<
   input: __S(1952, __c61, 0) as any as S.Schema<PutBucketTaggingRequest>,
   output: __S(1953, __c61, 1) as any as S.Schema<PutBucketTaggingResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketTagging",
@@ -13039,6 +13132,7 @@ export type PutBucketVersioningError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -13092,7 +13186,7 @@ export const putBucketVersioning: API.OperationMethod<
   input: __S(2017, __c63, 1) as any as S.Schema<PutBucketVersioningRequest>,
   output: __S(2018, __c63, 2) as any as S.Schema<PutBucketVersioningResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketVersioning",
@@ -13106,6 +13200,7 @@ export type PutBucketWebsiteError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -13187,7 +13282,7 @@ export const putBucketWebsite: API.OperationMethod<
   input: __S(2049, __c64, 1) as any as S.Schema<PutBucketWebsiteRequest>,
   output: __S(2050, __c64, 2) as any as S.Schema<PutBucketWebsiteResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutBucketWebsite",
@@ -13207,6 +13302,7 @@ export type PutObjectError =
   | PreconditionFailed
   | ConditionalRequestConflict
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * End of support notice: As of October 1, 2025, Amazon S3 has discontinued support for Email Grantee Access Control Lists (ACLs). If you attempt to use an Email Grantee ACL in a request after October 1, 2025,
@@ -13351,7 +13447,7 @@ export const putObject: API.OperationMethod<
     PreconditionFailed,
     ConditionalRequestConflict,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutObject",
@@ -13365,6 +13461,7 @@ export type PutObjectAclError =
   | SlowDown
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * End of support notice: As of October 1, 2025, Amazon S3 has discontinued support for Email Grantee Access Control Lists (ACLs). If you attempt to use an Email Grantee ACL in a request after October 1, 2025,
@@ -13518,7 +13615,7 @@ export const putObjectAcl: API.OperationMethod<
   input: __S(2112, __c66, 0) as any as S.Schema<PutObjectAclRequest>,
   output: __S(2113, __c66, 1) as any as S.Schema<PutObjectAclOutput>,
   errors: [NoSuchKey, RequestLimitExceeded, SlowDown, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutObjectAcl",
@@ -13535,6 +13632,7 @@ export type PutObjectAnnotationError =
   | NoSuchKey
   | UnsupportedMediaType
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Attaches an annotation to an Amazon S3 object. An annotation is a named payload of 1 byte to 1 MiB
@@ -13580,7 +13678,7 @@ export const putObjectAnnotation: API.OperationMethod<
     NoSuchKey,
     UnsupportedMediaType,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutObjectAnnotation",
@@ -13597,6 +13695,7 @@ export type PutObjectLegalHoldError =
   | NoSuchVersion
   | MethodNotAllowed
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -13624,7 +13723,7 @@ export const putObjectLegalHold: API.OperationMethod<
     NoSuchVersion,
     MethodNotAllowed,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutObjectLegalHold",
@@ -13639,6 +13738,7 @@ export type PutObjectLockConfigurationError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -13668,7 +13768,7 @@ export const putObjectLockConfiguration: API.OperationMethod<
   input: __S(2208, __c69, 0) as any as S.Schema<PutObjectLockConfigurationRequest>,
   output: __S(2209, __c69, 1) as any as S.Schema<PutObjectLockConfigurationOutput>,
   errors: [RequestLimitExceeded, SlowDown, InvalidBucketState, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutObjectLockConfiguration",
@@ -13684,6 +13784,7 @@ export type PutObjectRetentionError =
   | NoSuchVersion
   | MethodNotAllowed
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -13713,7 +13814,7 @@ export const putObjectRetention: API.OperationMethod<
     NoSuchVersion,
     MethodNotAllowed,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutObjectRetention",
@@ -13729,6 +13830,7 @@ export type PutObjectTaggingError =
   | NoSuchVersion
   | MethodNotAllowed
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -13786,7 +13888,7 @@ export const putObjectTagging: API.OperationMethod<
     NoSuchVersion,
     MethodNotAllowed,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutObjectTagging",
@@ -13800,6 +13902,7 @@ export type PutPublicAccessBlockError =
   | NoSuchBucket
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -13840,7 +13943,7 @@ export const putPublicAccessBlock: API.OperationMethod<
   input: __S(2304, __c72, 0) as any as S.Schema<PutPublicAccessBlockRequest>,
   output: __S(2305, __c72, 1) as any as S.Schema<PutPublicAccessBlockResponse>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "PutPublicAccessBlock",
@@ -13848,7 +13951,11 @@ export const putPublicAccessBlock: API.OperationMethod<
   span: "PutPublicAccessBlock",
 }));
 
-export type RenameObjectError = IdempotencyParameterMismatch | InvalidAccessKeyId | CommonErrors;
+export type RenameObjectError =
+  | IdempotencyParameterMismatch
+  | InvalidAccessKeyId
+  | AccessDenied
+  | CommonErrors;
 /**
  * Renames an existing object in a directory bucket that uses the S3 Express One Zone storage class.
  * You can use `RenameObject` by specifying an existing object's name as the source and the new
@@ -13903,7 +14010,7 @@ export const renameObject: API.OperationMethod<
   input: __S(2336, __c73, 0) as any as S.Schema<RenameObjectRequest>,
   output: __S(2337, __c73, 1) as any as S.Schema<RenameObjectOutput>,
   errors: [IdempotencyParameterMismatch],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RenameObject",
@@ -13921,6 +14028,7 @@ export type RestoreObjectError =
   | NoSuchVersion
   | MethodNotAllowed
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -14076,7 +14184,7 @@ export const restoreObject: API.OperationMethod<
     NoSuchVersion,
     MethodNotAllowed,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "RestoreObject",
@@ -14089,6 +14197,7 @@ export type SelectObjectContentError =
   | SlowDown
   | PermanentRedirect
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
@@ -14190,7 +14299,7 @@ export const selectObjectContent: API.OperationMethod<
   input: __S(2434, __c76, 2) as any as S.Schema<SelectObjectContentRequest>,
   output: __S(2443, __c76, 11) as any as S.Schema<SelectObjectContentOutput>,
   errors: [RequestLimitExceeded, SlowDown, PermanentRedirect],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "SelectObjectContent",
@@ -14200,6 +14309,7 @@ export const selectObjectContent: API.OperationMethod<
 
 export type UpdateBucketMetadataAnnotationTableConfigurationError =
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Updates the annotation table configuration for an Amazon S3 bucket's metadata configuration. Use this
@@ -14242,7 +14352,7 @@ export const updateBucketMetadataAnnotationTableConfiguration: API.OperationMeth
     2,
   ) as any as S.Schema<UpdateBucketMetadataAnnotationTableConfigurationResponse>,
   errors: [],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateBucketMetadataAnnotationTableConfiguration",
@@ -14252,6 +14362,7 @@ export const updateBucketMetadataAnnotationTableConfiguration: API.OperationMeth
 
 export type UpdateBucketMetadataInventoryTableConfigurationError =
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Enables or disables a live inventory table for an S3 Metadata configuration on a general
@@ -14316,7 +14427,7 @@ export const updateBucketMetadataInventoryTableConfiguration: API.OperationMetho
     2,
   ) as any as S.Schema<UpdateBucketMetadataInventoryTableConfigurationResponse>,
   errors: [],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateBucketMetadataInventoryTableConfiguration",
@@ -14324,7 +14435,10 @@ export const updateBucketMetadataInventoryTableConfiguration: API.OperationMetho
   span: "UpdateBucketMetadataInventoryTableConfiguration",
 }));
 
-export type UpdateBucketMetadataJournalTableConfigurationError = InvalidAccessKeyId | CommonErrors;
+export type UpdateBucketMetadataJournalTableConfigurationError =
+  | InvalidAccessKeyId
+  | AccessDenied
+  | CommonErrors;
 /**
  * Enables or disables journal table record expiration for an S3 Metadata configuration on a general
  * purpose bucket. For more information, see
@@ -14366,7 +14480,7 @@ export const updateBucketMetadataJournalTableConfiguration: API.OperationMethod<
     2,
   ) as any as S.Schema<UpdateBucketMetadataJournalTableConfigurationResponse>,
   errors: [],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateBucketMetadataJournalTableConfiguration",
@@ -14497,8 +14611,8 @@ export const updateObjectEncryption: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2562, __c80, 2) as any as S.Schema<UpdateObjectEncryptionRequest>,
   output: __S(2563, __c80, 3) as any as S.Schema<UpdateObjectEncryptionResponse>,
-  errors: [AccessDenied, InvalidRequest, NoSuchKey],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  errors: [InvalidRequest, NoSuchKey],
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UpdateObjectEncryption",
@@ -14513,6 +14627,7 @@ export type UploadPartError =
   | PermanentRedirect
   | NoSuchUpload
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Uploads a part in a multipart upload.
@@ -14661,7 +14776,7 @@ export const uploadPart: API.OperationMethod<
   input: __S(2592, __c81, 0) as any as S.Schema<UploadPartRequest>,
   output: __S(2593, __c81, 1) as any as S.Schema<UploadPartOutput>,
   errors: [RequestLimitExceeded, SlowDown, NoSuchBucket, PermanentRedirect, NoSuchUpload],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UploadPart",
@@ -14684,6 +14799,7 @@ export type UploadPartCopyError =
   | NoSuchKey
   | InvalidRequest
   | InvalidAccessKeyId
+  | AccessDenied
   | CommonErrors;
 /**
  * Uploads a part by copying data from an existing object as data source. To specify the data source,
@@ -14863,7 +14979,7 @@ export const uploadPartCopy: API.OperationMethod<
     NoSuchKey,
     InvalidRequest,
   ],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "UploadPartCopy",
@@ -14878,7 +14994,7 @@ export const uploadPartCopy: API.OperationMethod<
   },
 }));
 
-export type WriteGetObjectResponseError = InvalidAccessKeyId | CommonErrors;
+export type WriteGetObjectResponseError = InvalidAccessKeyId | AccessDenied | CommonErrors;
 /**
  * This operation is not supported for directory buckets.
  *
@@ -14931,7 +15047,7 @@ export const writeGetObjectResponse: API.OperationMethod<
   input: __S(2656, __c83, 0) as any as S.Schema<WriteGetObjectResponseRequest>,
   output: __S(2657, __c83, 1) as any as S.Schema<WriteGetObjectResponseResponse>,
   errors: [],
-  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId),
+  serviceErrors: awsServiceErrorsWith(InvalidAccessKeyId, AccessDenied),
   protocol: AwsProtocol,
   retry: Retry,
   operationName: "WriteGetObjectResponse",

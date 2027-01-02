@@ -81,6 +81,29 @@ describe("applyTelemetryTraits", () => {
     expect(m.shapes["com.test#GetZoneRequest"].members.zoneId.traits[ATTRIBUTES_TRAIT]).toEqual([]);
   });
 
+  test("a patched rule that reads a sensitive value throws", () => {
+    const patched = (member: string, rule: object, target?: string) => {
+      const m = model();
+      m.shapes["com.test#Keys"] = { type: "list", member: { target: "com.test#Secret" } };
+      m.shapes["com.test#Auth"] = {
+        type: "structure",
+        members: { password: { target: "com.test#Secret" }, user: { target: "smithy.api#String" } },
+      };
+      const def = m.shapes["com.test#GetZoneRequest"].members[member];
+      if (target) def.target = target;
+      def.traits = { ...def.traits, [ATTRIBUTES_TRAIT]: [{ name: "x.v", ...rule }] };
+      return () => applyTelemetryTraits(m, "zones", options);
+    };
+    expect(patched("apiKey", {})).toThrow("x.v reads sensitive GetZoneRequest.apiKey");
+    expect(patched("secretRef", {})).toThrow("x.v reads sensitive GetZoneRequest.secretRef");
+    expect(patched("name", { field: "password" }, "com.test#Auth")).toThrow(
+      "x.v reads sensitive GetZoneRequest.name.password",
+    );
+    expect(patched("name", {}, "com.test#Keys")).toThrow("x.v reads sensitive GetZoneRequest.name");
+    expect(patched("name", { field: "user" }, "com.test#Auth")).not.toThrow();
+    expect(patched("name", { transform: "count" }, "com.test#Keys")).not.toThrow();
+  });
+
   test("a model without a service shape carries the service trait in metadata", () => {
     const m = model();
     delete m.shapes["com.test#Zones"];
@@ -155,6 +178,37 @@ describe("applyGraphQLTelemetry", () => {
     });
     expect(m.telemetry.system).toBe("custom");
     expect(m.telemetry.prefix).toBe("X");
+  });
+
+  test("a sensitive argument gets no attribute", () => {
+    const m: any = graphqlModel();
+    m.types.Query.fields.project.args.id.sensitive = true;
+    m.types.Query.fields.environment.args.projectId.sensitive = true;
+    applyGraphQLTelemetry(m, { labelNamespace: "railway" });
+    expect(m.telemetry.fields).toEqual({
+      "query.environment": { id: [{ name: "railway.environment_id" }] },
+    });
+  });
+
+  test("a patched rule that reads a sensitive value throws", () => {
+    const patched = (fields: object) => {
+      const m: any = { ...graphqlModel(), telemetry: { system: "s", prefix: "X", fields } };
+      m.types.Mutation.fields.projectDelete.args.id.sensitive = true;
+      m.types.ProjectsInput = {
+        inputFields: { name: { type: "String" }, auth: { type: "[Auth!]" } },
+      };
+      m.types.Auth = { inputFields: { password: { type: "String!", sensitive: true } } };
+      return () => applyGraphQLTelemetry(m, {});
+    };
+    expect(patched({ "mutation.projectDelete": { id: [{ name: "x.id" }] } })).toThrow(
+      "x.id reads sensitive mutation.projectDelete(id)",
+    );
+    const input = (field: string) =>
+      patched({ "query.projects": { input: [{ name: "x.v", field }] } });
+    expect(input("auth.password")).toThrow(
+      "x.v reads sensitive query.projects(input.auth.password)",
+    );
+    expect(input("name")).not.toThrow();
   });
 });
 

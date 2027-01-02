@@ -156,7 +156,8 @@ Bedrock's `inferenceConfig`.
 
 A member whose value is absent or `null` records nothing. The defaults never
 put this trait on a sensitive member (`smithy.api#sensitive` on the member
-or its target), and a redacted value records nothing.
+or its target), and a redacted value records nothing. A patched rule that
+reads a sensitive value fails `pnpm generate`.
 
 ## Transforms
 
@@ -289,6 +290,8 @@ Each document gets one span: `<prefix>.<rootField>` (`Railway.project`), or
 attributes `fields` names for the root arguments. The defaults name an `id`
 argument after the object type its field returns (`railway.project_id`) and
 an argument ending in `Id` after itself (`projectId` → `railway.project_id`).
+A sensitive argument gets no default, and a patched rule that reads a
+sensitive argument or input field fails `pnpm generate`.
 
 A patch overrides any of it under the upstream shape names; for example,
 this stops recording a label:

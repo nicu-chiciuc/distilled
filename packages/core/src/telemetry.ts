@@ -77,10 +77,10 @@ export interface DebugHooks {
     effect: Effect.Effect<A, E, R>,
   ) => Effect.Effect<A, E, R>;
   /** One HTTP exchange (`sent`) with its debug log lines. */
-  readonly http: (
+  readonly http: <E, R>(
     request: HttpClientRequest.HttpClientRequest,
-    sent: Effect.Effect<HttpClientResponse.HttpClientResponse, HttpClientError.HttpClientError>,
-  ) => Effect.Effect<HttpClientResponse.HttpClientResponse, HttpClientError.HttpClientError>;
+    sent: Effect.Effect<HttpClientResponse.HttpClientResponse, E, R>,
+  ) => Effect.Effect<HttpClientResponse.HttpClientResponse, E, R>;
   /** OTel `code.*` attributes for the caller's line. */
   readonly callSite: (
     callSite: (() => string | undefined) | undefined,
@@ -546,21 +546,21 @@ const traceHeader = (
  * Untraced calls pay two context reads, and forward the caller's trace
  * header if there is a parent span.
  */
-export const execute = (
+export const execute = <E = HttpClientError.HttpClientError, R = never>(
   context: Context.Context<any>,
-  client: HttpClient.HttpClient,
+  client: HttpClient.HttpClient.With<E, R>,
   request: HttpClientRequest.HttpClientRequest,
-): Effect.Effect<HttpClientResponse.HttpClientResponse, HttpClientError.HttpClientError> => {
+): Effect.Effect<HttpClientResponse.HttpClientResponse, E, R> => {
   const debug = Context.get(context, Debug);
   const sent = tracedExecute(context, client, request);
   return debug === undefined ? sent : debug.http(request, sent);
 };
 
-const tracedExecute = (
+const tracedExecute = <E = HttpClientError.HttpClientError, R = never>(
   context: Context.Context<any>,
-  client: HttpClient.HttpClient,
+  client: HttpClient.HttpClient.With<E, R>,
   request: HttpClientRequest.HttpClientRequest,
-): Effect.Effect<HttpClientResponse.HttpClientResponse, HttpClientError.HttpClientError> => {
+): Effect.Effect<HttpClientResponse.HttpClientResponse, E, R> => {
   const call = Context.get(context, OperationSpan);
   if (call === undefined) {
     const forward = Context.get(context, Forward);

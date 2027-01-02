@@ -55,10 +55,15 @@ for (let i = 0; i < rest.length; i++) {
 /**
  * Results from a fork PR's job are untrusted data: the comment workflow renders
  * them with secrets in scope. `--untrusted` keeps only plain characters in every
- * string and key, so no markdown, HTML or @mention can come through.
+ * string and key and splits URLs and issue references, so no markdown, HTML,
+ * @mention or link can come through.
  */
 const clean = (v: unknown): unknown => {
-  const text = (s: string) => s.replace(/[^\w .:~+\-\/(),=#%]/g, "").slice(0, 300);
+  const text = (s: string) =>
+    s
+      .replace(/[^\w .:~+\-\/(),=#%]/g, "")
+      .replace(/:(?=\/)|www(?=\.)|#(?=\d)/gi, "$& ")
+      .slice(0, 300);
   if (typeof v === "string") return text(v);
   if (Array.isArray(v)) return v.map(clean);
   if (v && typeof v === "object")

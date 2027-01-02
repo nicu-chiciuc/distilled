@@ -8,7 +8,8 @@
 import * as http from "node:http";
 import type { AddressInfo } from "node:net";
 import * as NodeHttpClient from "@effect/platform-node/NodeHttpClient";
-import type * as Context from "effect/Context";
+import * as Context from "effect/Context";
+import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpBody from "effect/http/HttpBody";
@@ -195,6 +196,24 @@ describe.each(clients)("%s client", (_, layer) => {
     expect(result.status).toBe(302);
     expect(seenA).toHaveLength(Send.MAX_REDIRECTS + 1);
   });
+});
+
+test("a client's own error type passes through", async () => {
+  class Refused extends Data.TaggedError("Refused")<{}> {}
+  const client = HttpClient.makeWith(
+    (request) => Effect.flatMap(request, () => Effect.fail(new Refused())),
+    Effect.succeed<HttpClientRequest.HttpClientRequest>,
+  );
+  const error = await Effect.runPromise(
+    Effect.flip(
+      Send.send(
+        Context.empty() as Context.Context<any>,
+        client,
+        HttpClientRequest.get(`${originA}/same`),
+      ),
+    ),
+  );
+  expect(error).toBeInstanceOf(Refused);
 });
 
 describe("fetch RequestInit", () => {
