@@ -432,24 +432,46 @@ const indexOf = (haystack: Uint8Array, needle: Uint8Array, from: number) => {
   return -1;
 };
 
-const dispositionParam = (disposition: string, name: string) => {
-  // RFC 5987 `name*=utf-8''...` wins over the plain parameter.
-  const plainParam = () => {
-    // oxlint-disable-next-line distilled/no-unguarded-throwing-builtin -- `name` is a parameter name this file writes out ("name", "filename"), never the provider's value
-    const plain = new RegExp(`(?:^|;)\\s*${name}="([^"]*)"|(?:^|;)\\s*${name}=([^;]+)`, "i").exec(
-      disposition,
-    );
-    return plain ? (plain[1] ?? plain[2]?.trim()) : undefined;
-  };
-  // oxlint-disable-next-line distilled/no-unguarded-throwing-builtin -- `name` is a parameter name this file writes out ("name", "filename"), never the provider's value
-  const extended = new RegExp(`(?:^|;)\\s*${name}\\*=([^']*)'[^']*'([^;]+)`, "i").exec(disposition);
-  if (!extended) return plainParam();
+/** RFC 5987 `charset'language'value`, percent-decoded. */
+const extendedValue = (raw: string): string | undefined => {
+  const charsetEnd = raw.indexOf("'");
+  const languageEnd = charsetEnd < 0 ? -1 : raw.indexOf("'", charsetEnd + 1);
+  const encoded = languageEnd < 0 ? "" : raw.slice(languageEnd + 1).trim();
+  if (encoded === "") return undefined;
   try {
-    return decodeURIComponent(extended[2]!.trim());
+    return decodeURIComponent(encoded);
   } catch {
-    // Not percent-encoded: the plain parameter instead.
-    return plainParam();
+    return undefined;
   }
+};
+
+/** First value per lower-cased name; a quoted value may hold `;`. */
+const dispositionParams = (disposition: string): ReadonlyMap<string, string> => {
+  const params = new Map<string, string>();
+  let at = 0;
+  while (at < disposition.length) {
+    const semicolon = disposition.indexOf(";", at);
+    const segmentEnd = semicolon < 0 ? disposition.length : semicolon;
+    const equals = disposition.slice(at, segmentEnd).indexOf("=") + at;
+    if (equals < at) {
+      at = segmentEnd + 1;
+      continue;
+    }
+    const name = disposition.slice(at, equals).trimStart().toLowerCase();
+    let value: string | undefined;
+    let end = segmentEnd;
+    const close = disposition[equals + 1] === '"' ? disposition.indexOf('"', equals + 2) : -1;
+    if (close >= 0) {
+      value = disposition.slice(equals + 2, close);
+      const next = disposition.indexOf(";", close);
+      end = next < 0 ? disposition.length : next;
+    }
+    value ??= disposition.slice(equals + 1, segmentEnd).trim() || undefined;
+    if (value !== undefined && name.endsWith("*")) value = extendedValue(value);
+    if (value !== undefined && !params.has(name)) params.set(name, value);
+    at = end + 1;
+  }
+  return params;
 };
 
 /** Split a multipart body into its parts. */
@@ -466,8 +488,9 @@ export const parseMultipart = (body: Uint8Array, boundary: string): MultipartPar
     const headersStart = afterDelimiter + 2; // CRLF
     const next = indexOf(body, delimiter, headersStart);
     if (next < 0) break;
-    const separator = indexOf(body, headerEnd, headersStart);
-    if (separator >= 0 && separator < next) {
+    const headersLength = indexOf(body.subarray(headersStart, next), headerEnd, 0);
+    if (headersLength >= 0) {
+      const separator = headersStart + headersLength;
       const headers: Record<string, string> = {};
       for (const line of new TextDecoder()
         .decode(body.subarray(headersStart, separator))
@@ -476,10 +499,10 @@ export const parseMultipart = (body: Uint8Array, boundary: string): MultipartPar
         if (colon > 0)
           headers[line.slice(0, colon).trim().toLowerCase()] = line.slice(colon + 1).trim();
       }
-      const disposition = headers["content-disposition"] ?? "";
+      const params = dispositionParams(headers["content-disposition"] ?? "");
       parts.push({
-        name: dispositionParam(disposition, "name"),
-        filename: dispositionParam(disposition, "filename"),
+        name: params.get("name*") ?? params.get("name"),
+        filename: params.get("filename*") ?? params.get("filename"),
         headers,
         // The part's data ends at the CRLF before the next delimiter.
         data: body.slice(
