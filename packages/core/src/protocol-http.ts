@@ -1242,10 +1242,10 @@ const requestOrThrow = (
     if (known.has(key) || !Object.hasOwn(inputObj, key)) continue;
     const value = inputObj[key];
     if (value === undefined) continue;
-    const wire = rootDict?.[key] ?? (unknownKeyToWire ? unknownKeyToWire(key) : key);
-    body[typeof wire === "string" ? wire : wire[0]] = rootDict
-      ? mapKeysByDictionary(rootDict, value, "encode")
-      : value;
+    const wire =
+      (rootDict && renameTable(rootDict, "encode")[key]) ??
+      (unknownKeyToWire ? unknownKeyToWire(key) : key);
+    setOwnKey(body, wire, rootDict ? mapKeysByDictionary(rootDict, value, "encode") : value);
     bodyKeys++;
     hasBodyMembers = true;
   }

@@ -320,6 +320,17 @@ describe("restProtocol request encoding", () => {
     expect(JSON.parse(bodyText(recorded.requests[0]!)!)).toEqual({ secret_value: "s3cret" });
   });
 
+  test("sends a __proto__ key of the input like any other key", async () => {
+    const recorded: Recorded = { requests: [] };
+    const extra = '"__proto__":{"b":2},"constructor":"c"';
+    await succeed(
+      createThing(JSON.parse(`{"id":"t1","nested":{${extra}},${extra}}`)),
+      fakeClient(() => json({}), recorded),
+      creds(),
+    );
+    expect(bodyText(recorded.requests[0]!)).toBe(`{"nested":{${extra}},${extra}}`);
+  });
+
   test("applies the headers hook from the resolved credentials", async () => {
     const recorded: Recorded = { requests: [] };
     await succeed(
