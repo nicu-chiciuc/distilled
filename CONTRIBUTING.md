@@ -21,6 +21,8 @@ by number. The ones that most often send a pull request back:
   endpoint through a generated operation, not a hand-built request (rule 20).
 - An SDK supports only the latest version of its provider's API. Do not add
   code for older versions (rule 21).
+- A spec mirror's `fetch-specs.ts` refuses a provider's name with `..` in it
+  before it builds a file path from that name (rule 22).
 - Shipped SDK code fails only with typed Effect errors. Run `pnpm lint`
   before you push (rule 4).
 - The pull request body names the operation, the request and the real

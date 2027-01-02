@@ -192,6 +192,15 @@ number.
     fallback or a compatibility branch for an older one. Example: #4173 made
     the Docker SDK ask the daemon for its API version, so that older Docker
     releases worked, and was closed.
+22. **A mirror's fetch script writes only inside `specs/`.** A name that comes
+    from the provider (a docs link, a directory entry, a slug, a path in a
+    listing) can hold `..`. Before a
+    `stacks/distilled-submodules/spec-repos/*/fetch-specs.ts` builds a file
+    path from one, refuse a `..` segment, and refuse any `/` when the name is
+    a single file name. Before it fetches a URL that the provider lists, check
+    for https and the provider's host. Example: a Questrade sidebar link to
+    `/api/documentation/../../.meta/package` could write outside the mirror;
+    #4511, #4530 and #4735 fixed 12 scripts.
 
 ## Getting the repo
 
