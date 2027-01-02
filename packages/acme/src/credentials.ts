@@ -14,6 +14,7 @@
 
 import * as EffectConfig from "@distilled.cloud/core/config";
 import { ConfigError } from "@distilled.cloud/core/errors";
+import { checkBaseUrl } from "@distilled.cloud/core/protocol-http";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -56,6 +57,10 @@ export interface Config {
 export class Credentials
   extends /*@__PURE__*/ Context.Service<Credentials, Effect.Effect<Config>>()("AcmeCredentials") {}
 
+// DigiCert's directory URLs can end in `/` and take a query (`?orderId=1&action=renew`).
+const checkDirectoryUrl = (name: string, value: string): Effect.Effect<string, ConfigError> =>
+  Effect.as(checkBaseUrl(name, value.replace(/\?[^#]*/, "")), value.trim());
+
 /**
  * Credentials from the environment:
  *
@@ -90,16 +95,19 @@ export const CredentialsFromEnv = /*@__PURE__*/ Layer.effect(
               "ACME_ACCOUNT_KEY (a private JWK) is required; ACME_DIRECTORY_URL, ACME_ACCOUNT_URL, ACME_EAB_KID and ACME_EAB_HMAC_KEY are optional",
           }),
       ),
-      /*@__PURE__*/ Effect.map(
-        ({ directoryUrl, accountKey, accountUrl, eabKid, eabHmac }): Config => ({
-          directoryUrl,
-          accountKey,
-          accountUrl: Option.getOrUndefined(accountUrl),
-          externalAccountBinding:
-            Option.isSome(eabKid) && Option.isSome(eabHmac)
-              ? { keyId: eabKid.value, hmacKey: eabHmac.value }
-              : undefined,
-        }),
+      /*@__PURE__*/ Effect.flatMap(({ directoryUrl, accountKey, accountUrl, eabKid, eabHmac }) =>
+        Effect.map(
+          checkDirectoryUrl("ACME_DIRECTORY_URL", directoryUrl),
+          (directoryUrl): Config => ({
+            directoryUrl,
+            accountKey,
+            accountUrl: Option.getOrUndefined(accountUrl),
+            externalAccountBinding:
+              Option.isSome(eabKid) && Option.isSome(eabHmac)
+                ? { keyId: eabKid.value, hmacKey: eabHmac.value }
+                : undefined,
+          }),
+        ),
       ),
     ),
     (config) => Effect.succeed(config),
@@ -107,5 +115,14 @@ export const CredentialsFromEnv = /*@__PURE__*/ Layer.effect(
 );
 
 /** A fixed credentials layer (tests, and consumers that manage keys themselves). */
-export const layer = (config: Config | Effect.Effect<Config>) =>
-  Layer.succeed(Credentials, Effect.isEffect(config) ? config : Effect.succeed(config));
+export const layer = (
+  config: Config | Effect.Effect<Config>,
+): Layer.Layer<Credentials, ConfigError> =>
+  Layer.effect(
+    Credentials,
+    Effect.isEffect(config)
+      ? Effect.succeed(config)
+      : Effect.map(checkDirectoryUrl("ACME directoryUrl", config.directoryUrl), (directoryUrl) =>
+          Effect.succeed({ ...config, directoryUrl }),
+        ),
+  );
